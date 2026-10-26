@@ -27,9 +27,10 @@ interface Props {
   dispatch: Dispatch<Action>;
   combat: CombatResult | null;
   frame: number;
+  onInspect: (defId: number, star: 1 | 2 | 3, loc: Loc | null) => void;
 }
 
-export function Board({ state, dispatch, combat, frame }: Props) {
+export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
   const [over, setOver] = useState<string | null>(null);
   const planning = state.phase === "planning";
 
@@ -101,12 +102,13 @@ export function Board({ state, dispatch, combat, frame }: Props) {
               style={{ left: p.left, top: p.top, width: W - 4, height: H }}
             >
               <div
-                className={cn("unit-upright absolute inset-x-0 bottom-1/3 flex flex-col items-center", planning && "cursor-grab")}
+                className={cn("unit-upright absolute inset-x-0 bottom-1/3 flex cursor-pointer flex-col items-center", planning && "cursor-grab")}
                 draggable={planning}
                 onDragStart={(e) =>
                   e.dataTransfer.setData("text/plain", JSON.stringify({ zone: "board", row: u.row - BOARD_ROWS, col: u.col }))
                 }
                 title={`${def.name} ★${u.star}`}
+                onClick={() => onInspect(u.defId, u.star as 1 | 2 | 3, combat ? null : { zone: "board", row: u.row - BOARD_ROWS, col: u.col })}
               >
                 <Stars n={u.star} />
                 {u.hp != null && (

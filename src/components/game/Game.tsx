@@ -5,10 +5,14 @@ import { initialState, placement, reducer } from "@/game/state";
 import { Board } from "./Board";
 import { Bench, Opponents, Shop, Synergies } from "./Panels";
 import { Sprite } from "./bits";
+import { UnitCard } from "./UnitCard";
+import type { Loc } from "@/game/state";
 
 export function Game() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
   const [frame, setFrame] = useState(0);
+  const [inspect, setInspect] = useState<{ defId: number; star: 1 | 2 | 3; loc: Loc | null } | null>(null);
+  const onInspect = (defId: number, star: 1 | 2 | 3, loc: Loc | null) => setInspect({ defId, star, loc });
   const combat = state.combat;
   const done = combat ? frame >= combat.frames.length - 1 : false;
 
@@ -73,7 +77,7 @@ export function Game() {
             {oppName ? <>vs <span className="font-semibold text-foreground">{oppName}</span></> : "Drag Pokémon onto the green tiles"}
             <span className="ml-3">Team {state.board.length}/{state.level}</span>
           </div>
-          <Board state={state} dispatch={dispatch} combat={combat} frame={frame} />
+          <Board state={state} dispatch={dispatch} combat={combat} frame={frame} onInspect={onInspect} />
           {state.phase === "planning" && (
             <div className="mt-2 flex flex-col items-center gap-1">
               {state.log && <p className="text-sm text-gold">{state.log}</p>}
@@ -94,7 +98,22 @@ export function Game() {
         <Opponents state={state} />
       </div>
 
-      <Bench state={state} dispatch={dispatch} />
+      <Bench state={state} dispatch={dispatch} onInspect={onInspect} />
+      {inspect && (
+        <UnitCard
+          defId={inspect.defId}
+          star={inspect.star}
+          onClose={() => setInspect(null)}
+          onSell={
+            inspect.loc && (inspect.loc.zone === "bench" || state.phase === "planning")
+              ? () => {
+                  dispatch({ type: "SELL", from: inspect.loc! });
+                  setInspect(null);
+                }
+              : undefined
+          }
+        />
+      )}
       <Shop state={state} dispatch={dispatch} />
     </main>
   );
