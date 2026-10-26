@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Game architecture
+- Game rules live in `src/game/` as pure, seeded-deterministic modules (rules, combat, state reducer); UI in `src/components/game/` only dispatches actions. Why: online play will replay identical fights from a shared seed.
+- Never use Math.random in game logic; use `makeRng(seed)`. Why: determinism across clients.
