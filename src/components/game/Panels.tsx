@@ -1,11 +1,11 @@
-import { useState, type Dispatch } from "react";
+import { useRef, useState, type Dispatch } from "react";
 import { Lock, LockOpen, RefreshCw, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DEF_BY_ID, TYPE_LABEL, type PokeType } from "@/game/data";
 import {
   activeTiers, countTypes, REROLL_COST, sellValue, SYNERGIES, XP_COST, XP_TO_NEXT, cost,
 } from "@/game/rules";
-import type { Action, GameState } from "@/game/state";
+import type { Action, GameState, Loc } from "@/game/state";
 import { cn } from "@/lib/utils";
 import { readLoc } from "./Board";
 import { Sprite, Stars, TIER_BG, TIER_BORDER, TYPE_BG, TypeBadge } from "./bits";
@@ -78,7 +78,7 @@ function Row({ name, hp, highlight, fighting }: { name: string; hp: number; high
   );
 }
 
-export function Bench({ state, dispatch }: { state: GameState; dispatch: Dispatch<Action> }) {
+export function Bench({ state, dispatch, onInspect }: { state: GameState; dispatch: Dispatch<Action>; onInspect: (defId: number, star: 1 | 2 | 3, loc: Loc) => void }) {
   const [over, setOver] = useState<number | null>(null);
   return (
     <div className="flex justify-center gap-1.5">
@@ -101,6 +101,7 @@ export function Bench({ state, dispatch }: { state: GameState; dispatch: Dispatc
             <div
               draggable
               onDragStart={(e) => e.dataTransfer.setData("text/plain", JSON.stringify({ zone: "bench", i }))}
+              onClick={() => onInspect(u.defId, u.star, { zone: "bench", i })}
               className="flex cursor-grab flex-col items-center"
               title={`${DEF_BY_ID.get(u.defId)?.name} ★${u.star}`}
             >
@@ -116,23 +117,34 @@ export function Bench({ state, dispatch }: { state: GameState; dispatch: Dispatc
 
 export function Shop({ state, dispatch }: { state: GameState; dispatch: Dispatch<Action> }) {
   const [sellHover, setSellHover] = useState<number | null>(null);
+  const depth = useRef(0);
   const need = XP_TO_NEXT[state.level];
   return (
     <div
       className={cn("panel relative flex items-stretch gap-3 p-3", sellHover != null && "drop-ok")}
-      onDragOver={(e) => {
+      onDragEnter={(e) => {
         e.preventDefault();
+        depth.current++;
         setSellHover(1);
       }}
-      onDragLeave={() => setSellHover(null)}
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+      }}
+      onDragLeave={() => {
+        depth.current = Math.max(0, depth.current - 1);
+        if (depth.current === 0) setSellHover(null);
+      }}
       onDrop={(e) => {
+        e.preventDefault();
+        depth.current = 0;
         setSellHover(null);
         const from = readLoc(e);
         if (from) dispatch({ type: "SELL", from });
       }}
     >
       {sellHover != null && (
-        <div className="absolute inset-0 z-10 grid place-items-center rounded-[inherit] bg-background/85 font-display text-lg text-gold">
+        <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-[inherit] bg-background/85 font-display text-lg text-gold">
           Drop to sell
         </div>
       )}
