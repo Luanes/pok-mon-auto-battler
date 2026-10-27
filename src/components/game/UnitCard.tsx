@@ -14,7 +14,7 @@ const ABILITY_TEXT: Record<Ability, (p: number) => string> = {
 
 export function UnitCard({
   defId, star, onClose, onSell,
-}: { defId: number; star: 1 | 2 | 3; onClose: () => void; onSell?: () => void }) {
+}: { defId: number; star: 1 | 2 | 3; onClose: () => void; onSell?: (() => void) | undefined }) {
   const def = DEF_BY_ID.get(defId)!;
   const s = baseStats(def, star);
   const c = cost(defId);
