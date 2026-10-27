@@ -2,14 +2,14 @@ import { DEF_BY_ID, spriteUrl, TYPE_LABEL, type PokeType } from "@/game/data";
 import { cn } from "@/lib/utils";
 
 export const TYPE_BG: Record<PokeType, string> = {
-  fire: "bg-type-fire",
-  water: "bg-type-water",
-  grass: "bg-type-grass",
-  electric: "bg-type-electric",
-  psychic: "bg-type-psychic",
-  rock: "bg-type-rock",
-  dragon: "bg-type-dragon",
-  normal: "bg-type-normal",
+  roar: "bg-type-roar",
+  deep: "bg-type-deep",
+  jungle: "bg-type-jungle",
+  wind: "bg-type-wind",
+  nightmare: "bg-type-nightmare",
+  metal: "bg-type-metal",
+  virus: "bg-type-virus",
+  nature: "bg-type-nature",
 };
 export const TIER_BORDER: Record<number, string> = {
   1: "border-tier-1",

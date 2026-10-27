@@ -35,9 +35,9 @@ describe("merging", () => {
 });
 
 describe("synergies", () => {
-  it("2 distinct fire units activate fire tier 1, duplicates don't count", () => {
-    expect(activeTiers([4, 77]).fire).toBe(0);
-    expect(activeTiers([4, 4]).fire).toBe(-1);
+  it("2 distinct roar units activate roar tier 1, duplicates don't count", () => {
+    expect(activeTiers([4, 77]).roar).toBe(0);
+    expect(activeTiers([4, 4]).roar).toBe(-1);
   });
 });
 

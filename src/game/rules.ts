@@ -117,35 +117,35 @@ export interface SynergyTier {
   text: string;
 }
 export const SYNERGIES: Record<PokeType, SynergyTier[]> = {
-  fire: [
+  roar: [
     { count: 2, text: "+15% attack" },
     { count: 4, text: "+40% attack" },
   ],
-  water: [
+  deep: [
     { count: 2, text: "Start with +25 energy" },
     { count: 4, text: "Start with +50 energy" },
   ],
-  grass: [
+  jungle: [
     { count: 2, text: "Heal 2% max HP per second" },
     { count: 4, text: "Heal 5% max HP per second" },
   ],
-  electric: [
+  wind: [
     { count: 2, text: "+20% attack speed" },
     { count: 4, text: "+50% attack speed" },
   ],
-  psychic: [
+  nightmare: [
     { count: 2, text: "+30% move power" },
     { count: 4, text: "+75% move power" },
   ],
-  rock: [
+  metal: [
     { count: 2, text: "+25 defense" },
     { count: 4, text: "+60 defense" },
   ],
-  dragon: [
+  virus: [
     { count: 2, text: "+25% max HP" },
     { count: 3, text: "+50% max HP" },
   ],
-  normal: [
+  nature: [
     { count: 2, text: "All stats +10%" },
     { count: 4, text: "All stats +22%" },
   ],
@@ -154,7 +154,7 @@ export const SYNERGIES: Record<PokeType, SynergyTier[]> = {
 /** Count distinct Pokémon per type (duplicates don't stack, like TFT). */
 export function countTypes(ids: number[]): Record<PokeType, number> {
   const counts = {
-    fire: 0, water: 0, grass: 0, electric: 0, psychic: 0, rock: 0, dragon: 0, normal: 0,
+    roar: 0, deep: 0, jungle: 0, wind: 0, nightmare: 0, metal: 0, virus: 0, nature: 0,
   } as Record<PokeType, number>;
   for (const id of new Set(ids)) {
     const def = DEF_BY_ID.get(id);

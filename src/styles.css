@@ -42,14 +42,14 @@
   --color-tier-3: var(--tier-3);
   --color-tier-4: var(--tier-4);
   --color-tier-5: var(--tier-5);
-  --color-type-fire: var(--type-fire);
-  --color-type-water: var(--type-water);
-  --color-type-grass: var(--type-grass);
-  --color-type-electric: var(--type-electric);
-  --color-type-psychic: var(--type-psychic);
-  --color-type-rock: var(--type-rock);
-  --color-type-dragon: var(--type-dragon);
-  --color-type-normal: var(--type-normal);
+  --color-type-roar: var(--type-roar);
+  --color-type-deep: var(--type-deep);
+  --color-type-jungle: var(--type-jungle);
+  --color-type-wind: var(--type-wind);
+  --color-type-nightmare: var(--type-nightmare);
+  --color-type-metal: var(--type-metal);
+  --color-type-virus: var(--type-virus);
+  --color-type-nature: var(--type-nature);
 }
 
 :root {
@@ -86,14 +86,14 @@
   --tier-3: oklch(0.66 0.15 240);
   --tier-4: oklch(0.65 0.2 340);
   --tier-5: oklch(0.83 0.16 80);
-  --type-fire: oklch(0.68 0.2 40);
-  --type-water: oklch(0.65 0.15 245);
-  --type-grass: oklch(0.7 0.17 140);
-  --type-electric: oklch(0.86 0.17 95);
-  --type-psychic: oklch(0.66 0.2 355);
-  --type-rock: oklch(0.62 0.08 75);
-  --type-dragon: oklch(0.55 0.18 280);
-  --type-normal: oklch(0.75 0.03 90);
+  --type-roar: oklch(0.68 0.2 40);
+  --type-deep: oklch(0.65 0.15 245);
+  --type-jungle: oklch(0.7 0.17 140);
+  --type-wind: oklch(0.86 0.17 95);
+  --type-nightmare: oklch(0.66 0.2 355);
+  --type-metal: oklch(0.62 0.08 75);
+  --type-virus: oklch(0.55 0.18 280);
+  --type-nature: oklch(0.75 0.03 90);
   --shadow-panel: 0 10px 30px -12px oklch(0.1 0.03 220 / 0.8);
   --gradient-stage: radial-gradient(ellipse at 50% 30%, oklch(0.32 0.06 200), oklch(0.18 0.04 225) 70%);
 }
