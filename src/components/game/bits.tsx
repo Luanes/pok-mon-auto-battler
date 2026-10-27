@@ -2,14 +2,14 @@ import { DEF_BY_ID, spriteUrl, TYPE_LABEL, type PokeType } from "@/game/data";
 import { cn } from "@/lib/utils";
 
 export const TYPE_BG: Record<PokeType, string> = {
-  fire: "bg-type-fire",
-  water: "bg-type-water",
-  grass: "bg-type-grass",
-  electric: "bg-type-electric",
-  psychic: "bg-type-psychic",
-  rock: "bg-type-rock",
-  dragon: "bg-type-dragon",
-  normal: "bg-type-normal",
+  roar: "bg-type-roar",
+  deep: "bg-type-deep",
+  jungle: "bg-type-jungle",
+  wind: "bg-type-wind",
+  nightmare: "bg-type-nightmare",
+  metal: "bg-type-metal",
+  virus: "bg-type-virus",
+  nature: "bg-type-nature",
 };
 export const TIER_BORDER: Record<number, string> = {
   1: "border-tier-1",
@@ -50,12 +50,12 @@ export function Stars({ n }: { n: number }) {
   );
 }
 
-export function Sprite({ id, size = 64, className }: { id: number; size?: number; className?: string }) {
+export function Sprite({ id, star = 1, size = 64, className }: { id: number; star?: number; size?: number; className?: string }) {
   const def = DEF_BY_ID.get(id);
   return (
     <img
-      src={spriteUrl(id)}
-      alt={def?.name ?? "Pokémon"}
+      src={spriteUrl(id, star)}
+      alt={def ? def.names[star - 1] : "Digimon"}
       draggable={false}
       className={cn("sprite pointer-events-none select-none object-contain", className)}
       style={{ width: size, height: size }}

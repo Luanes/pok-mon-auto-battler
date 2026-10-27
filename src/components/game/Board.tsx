@@ -107,7 +107,7 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
                 onDragStart={(e) =>
                   e.dataTransfer.setData("text/plain", JSON.stringify({ zone: "board", row: u.row - BOARD_ROWS, col: u.col }))
                 }
-                title={`${def.name} ★${u.star}`}
+                title={`${def.names[u.star - 1]} ★${u.star}`}
                 onClick={() => onInspect(u.defId, u.star as 1 | 2 | 3, combat ? null : { zone: "board", row: u.row - BOARD_ROWS, col: u.col })}
               >
                 <Stars n={u.star} />
@@ -118,7 +118,7 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
                   </div>
                 )}
                 <div className={cn("relative", hits.has(u.uid) && "hit")}>
-                  <Sprite id={u.defId} size={size} className={u.enemy ? "-scale-x-100" : ""} />
+                  <Sprite id={u.defId} star={u.star} size={size} className={u.enemy ? "-scale-x-100" : ""} />
                   {casts.has(u.uid) && (
                     <div key={frame} className="cast-ring absolute inset-0 rounded-full border-4 border-accent" />
                   )}

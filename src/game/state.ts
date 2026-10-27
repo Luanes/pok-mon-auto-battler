@@ -36,7 +36,7 @@ export interface GameState {
   nextUid: number;
 }
 
-const BOT_NAMES = ["Brock", "Misty", "Erika", "Sabrina", "Blaine", "Lt. Surge", "Giovanni"];
+const BOT_NAMES = ["Taichi", "Yamato", "Sora", "Koushiro", "Mimi", "Jou", "Takeru"];
 
 export function initialState(): GameState {
   return {
@@ -74,7 +74,7 @@ export function botBoard(bot: Bot, botIdx: number, round: number, seed: number):
     const opts = ROSTER.filter((d) => d.cost === c);
     const def = opts[rng.int(opts.length)];
     const star = rng.next() < threeChance ? 3 : rng.next() < starChance ? 2 : 1;
-    const ranged = ["psychic", "electric", "water"].includes(def.types[0]);
+    const ranged = ["nightmare", "wind", "deep"].includes(def.types[0]);
     let row = ranged ? 3 : 0;
     let col = rng.int(BOARD_COLS);
     let guard = 0;

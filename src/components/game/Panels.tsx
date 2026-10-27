@@ -19,8 +19,8 @@ export function Synergies({ state }: { state: GameState }) {
     .sort((a, b) => tiers[b] - tiers[a] || counts[b] - counts[a]);
   return (
     <div className="panel space-y-2 p-3">
-      <h3 className="font-display text-sm text-accent">Types</h3>
-      {list.length === 0 && <p className="text-xs text-muted-foreground">Place Pokémon on the board to activate type bonuses.</p>}
+      <h3 className="font-display text-sm text-accent">Fields</h3>
+      {list.length === 0 && <p className="text-xs text-muted-foreground">Place Digimon on the board to activate field bonuses.</p>}
       {list.map((t) => {
         const active = tiers[t] >= 0;
         return (
@@ -51,7 +51,7 @@ export function Synergies({ state }: { state: GameState }) {
 export function Opponents({ state }: { state: GameState }) {
   return (
     <div className="panel space-y-2 p-3">
-      <h3 className="font-display text-sm text-accent">Trainers</h3>
+      <h3 className="font-display text-sm text-accent">Tamers</h3>
       <Row name="You" hp={state.hp} highlight />
       {state.bots
         .map((b, i) => ({ b, i }))
@@ -103,10 +103,10 @@ export function Bench({ state, dispatch, onInspect }: { state: GameState; dispat
               onDragStart={(e) => e.dataTransfer.setData("text/plain", JSON.stringify({ zone: "bench", i }))}
               onClick={() => onInspect(u.defId, u.star, { zone: "bench", i })}
               className="flex cursor-grab flex-col items-center"
-              title={`${DEF_BY_ID.get(u.defId)?.name} ★${u.star}`}
+              title={`${DEF_BY_ID.get(u.defId)?.names[u.star - 1]} ★${u.star}`}
             >
               <Stars n={u.star} />
-              <Sprite id={u.defId} size={52} />
+              <Sprite id={u.defId} star={u.star} size={52} />
             </div>
           )}
         </div>

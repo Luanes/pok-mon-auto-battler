@@ -83,15 +83,15 @@ function buildSide(placed: Placed[], side: 0 | 1): Sim[] {
     let defense = s.def;
     let mana = 0;
     let regen = 0;
-    if (has("fire")) atk *= t("fire") === 1 ? 1.4 : 1.15;
-    if (has("water")) mana += t("water") === 1 ? 50 : 25;
-    if (has("grass")) regen = maxHp * (t("grass") === 1 ? 0.05 : 0.02);
-    if (has("electric")) as *= t("electric") === 1 ? 1.5 : 1.2;
-    if (has("psychic")) power *= t("psychic") === 1 ? 1.75 : 1.3;
-    if (has("rock")) defense += t("rock") === 1 ? 60 : 25;
-    if (has("dragon")) maxHp *= t("dragon") === 1 ? 1.5 : 1.25;
-    if (has("normal")) {
-      const m = t("normal") === 1 ? 1.22 : 1.1;
+    if (has("roar")) atk *= t("roar") === 1 ? 1.4 : 1.15;
+    if (has("deep")) mana += t("deep") === 1 ? 50 : 25;
+    if (has("jungle")) regen = maxHp * (t("jungle") === 1 ? 0.05 : 0.02);
+    if (has("wind")) as *= t("wind") === 1 ? 1.5 : 1.2;
+    if (has("nightmare")) power *= t("nightmare") === 1 ? 1.75 : 1.3;
+    if (has("metal")) defense += t("metal") === 1 ? 60 : 25;
+    if (has("virus")) maxHp *= t("virus") === 1 ? 1.5 : 1.25;
+    if (has("nature")) {
+      const m = t("nature") === 1 ? 1.22 : 1.1;
       maxHp *= m;
       atk *= m;
       power *= m;
