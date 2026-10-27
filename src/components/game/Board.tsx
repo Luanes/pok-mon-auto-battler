@@ -118,7 +118,7 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
                   </div>
                 )}
                 <div className={cn("relative", hits.has(u.uid) && "hit")}>
-                  <Sprite id={u.defId} size={size} className={u.enemy ? "-scale-x-100" : ""} />
+                  <Sprite id={u.defId} star={u.star} size={size} className={u.enemy ? "-scale-x-100" : ""} />
                   {casts.has(u.uid) && (
                     <div key={frame} className="cast-ring absolute inset-0 rounded-full border-4 border-accent" />
                   )}

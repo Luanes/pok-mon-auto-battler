@@ -50,12 +50,12 @@ export function Stars({ n }: { n: number }) {
   );
 }
 
-export function Sprite({ id, size = 64, className }: { id: number; size?: number; className?: string }) {
+export function Sprite({ id, star = 1, size = 64, className }: { id: number; star?: number; size?: number; className?: string }) {
   const def = DEF_BY_ID.get(id);
   return (
     <img
-      src={spriteUrl(id)}
-      alt={def?.name ?? "Pokémon"}
+      src={spriteUrl(id, star)}
+      alt={def ? def.names[star - 1] : "Digimon"}
       draggable={false}
       className={cn("sprite pointer-events-none select-none object-contain", className)}
       style={{ width: size, height: size }}

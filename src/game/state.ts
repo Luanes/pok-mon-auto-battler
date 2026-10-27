@@ -36,7 +36,7 @@ export interface GameState {
   nextUid: number;
 }
 
-const BOT_NAMES = ["Brock", "Misty", "Erika", "Sabrina", "Blaine", "Lt. Surge", "Giovanni"];
+const BOT_NAMES = ["Taichi", "Yamato", "Sora", "Koushiro", "Mimi", "Jou", "Takeru"];
 
 export function initialState(): GameState {
   return {

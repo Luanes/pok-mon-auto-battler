@@ -36,12 +36,12 @@ export function UnitCard({
           <X className="h-4 w-4" />
         </button>
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-xl text-accent">{def.name}</h3>
+          <h3 className="font-display text-xl text-accent">{def.names[star - 1]}</h3>
           <span className={cn("mr-6 rounded px-1.5 text-xs font-bold text-accent-foreground", TIER_BG[c])}>{c}g</span>
         </div>
         <div className="my-2 flex flex-col items-center rounded-lg bg-secondary py-3">
           <Stars n={star} />
-          <Sprite id={defId} size={96} />
+          <Sprite id={defId} star={star} size={96} />
           <div className="mt-2 flex gap-1">
             {def.types.map((t) => <TypeBadge key={t} t={t} />)}
           </div>

@@ -4,10 +4,10 @@ import { Game } from "@/components/game/Game";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Poké Tactics — Pokémon Auto-Battler" },
-      { name: "description", content: "Build a Pokémon team, stack type bonuses and win auto-battles in this TFT-style strategy game." },
-      { property: "og:title", content: "Poké Tactics — Pokémon Auto-Battler" },
-      { property: "og:description", content: "Build a Pokémon team, stack type bonuses and win auto-battles." },
+      { title: "Digi Tactics — Digimon Auto-Battler" },
+      { name: "description", content: "Build a Digimon team, stack field bonuses and win auto-battles in this TFT-style strategy game." },
+      { property: "og:title", content: "Digi Tactics — Digimon Auto-Battler" },
+      { property: "og:description", content: "Build a Digimon team, stack field bonuses and win auto-battles." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

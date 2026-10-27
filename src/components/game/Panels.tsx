@@ -20,7 +20,7 @@ export function Synergies({ state }: { state: GameState }) {
   return (
     <div className="panel space-y-2 p-3">
       <h3 className="font-display text-sm text-accent">Types</h3>
-      {list.length === 0 && <p className="text-xs text-muted-foreground">Place Pokémon on the board to activate type bonuses.</p>}
+      {list.length === 0 && <p className="text-xs text-muted-foreground">Place Digimon on the board to activate field bonuses.</p>}
       {list.map((t) => {
         const active = tiers[t] >= 0;
         return (
@@ -106,7 +106,7 @@ export function Bench({ state, dispatch, onInspect }: { state: GameState; dispat
               title={`${DEF_BY_ID.get(u.defId)?.name} ★${u.star}`}
             >
               <Stars n={u.star} />
-              <Sprite id={u.defId} size={52} />
+              <Sprite id={u.defId} star={u.star} size={52} />
             </div>
           )}
         </div>

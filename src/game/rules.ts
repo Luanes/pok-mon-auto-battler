@@ -34,7 +34,7 @@ export const SHOP_ODDS: Record<number, number[]> = {
   9: [10, 20, 25, 35, 10],
 };
 
-/** Copies of each Pokémon in the shared pool, by cost. */
+/** Copies of each Digimon in the shared pool, by cost. */
 export const POOL_SIZE: Record<number, number> = { 1: 29, 2: 22, 3: 18, 4: 12, 5: 10 };
 
 export function interest(gold: number) {
@@ -151,7 +151,7 @@ export const SYNERGIES: Record<PokeType, SynergyTier[]> = {
   ],
 };
 
-/** Count distinct Pokémon per type (duplicates don't stack, like TFT). */
+/** Count distinct Digimon per type (duplicates don't stack, like TFT). */
 export function countTypes(ids: number[]): Record<PokeType, number> {
   const counts = {
     roar: 0, deep: 0, jungle: 0, wind: 0, nightmare: 0, metal: 0, virus: 0, nature: 0,

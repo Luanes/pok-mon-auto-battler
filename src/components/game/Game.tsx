@@ -32,9 +32,9 @@ export function Game() {
               <Sprite key={id} id={id} size={80} />
             ))}
           </div>
-          <h1 className="font-display text-5xl text-accent md:text-7xl">Poké Tactics</h1>
+          <h1 className="font-display text-5xl text-accent md:text-7xl">Digi Tactics</h1>
           <p className="mx-auto mt-4 max-w-md text-muted-foreground">
-            Build a team, stack type bonuses, merge three of a kind, and outlast seven Gym Leaders in auto-battles.
+            Build a team, stack field bonuses, merge three of a kind, and outlast seven Gym Leaders in auto-battles.
           </p>
           <Button size="lg" className="mt-8 font-display" onClick={() => dispatch({ type: "NEW_GAME", seed: Date.now() >>> 0 })}>
             Start game
@@ -65,7 +65,7 @@ export function Game() {
   return (
     <main className="mx-auto flex min-h-screen max-w-[1400px] flex-col gap-3 p-3">
       <header className="panel flex items-center justify-between px-4 py-2">
-        <span className="font-display text-lg text-accent">Poké Tactics</span>
+        <span className="font-display text-lg text-accent">Digi Tactics</span>
         <span className="font-display">Round {state.round}</span>
         <span className="flex items-center gap-1 font-semibold"><Heart className="h-4 w-4 text-primary" /> {state.hp}</span>
       </header>
@@ -74,7 +74,7 @@ export function Game() {
         <Synergies state={state} />
         <div className="relative flex flex-col">
           <div className="text-center text-sm text-muted-foreground">
-            {oppName ? <>vs <span className="font-semibold text-foreground">{oppName}</span></> : "Drag Pokémon onto the green tiles"}
+            {oppName ? <>vs <span className="font-semibold text-foreground">{oppName}</span></> : "Drag Digimon onto the green tiles"}
             <span className="ml-3">Team {state.board.length}/{state.level}</span>
           </div>
           <Board state={state} dispatch={dispatch} combat={combat} frame={frame} onInspect={onInspect} />

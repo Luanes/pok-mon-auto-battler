@@ -36,8 +36,8 @@ describe("merging", () => {
 
 describe("synergies", () => {
   it("2 distinct roar units activate roar tier 1, duplicates don't count", () => {
-    expect(activeTiers([4, 77]).roar).toBe(0);
-    expect(activeTiers([4, 4]).roar).toBe(-1);
+    expect(activeTiers([5, 7]).roar).toBe(0);
+    expect(activeTiers([7, 7]).roar).toBe(-1);
   });
 });
 
