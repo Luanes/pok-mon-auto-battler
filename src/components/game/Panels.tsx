@@ -19,7 +19,7 @@ export function Synergies({ state }: { state: GameState }) {
     .sort((a, b) => tiers[b] - tiers[a] || counts[b] - counts[a]);
   return (
     <div className="panel space-y-2 p-3">
-      <h3 className="font-display text-sm text-accent">Types</h3>
+      <h3 className="font-display text-sm text-accent">Fields</h3>
       {list.length === 0 && <p className="text-xs text-muted-foreground">Place Digimon on the board to activate field bonuses.</p>}
       {list.map((t) => {
         const active = tiers[t] >= 0;
@@ -51,7 +51,7 @@ export function Synergies({ state }: { state: GameState }) {
 export function Opponents({ state }: { state: GameState }) {
   return (
     <div className="panel space-y-2 p-3">
-      <h3 className="font-display text-sm text-accent">Trainers</h3>
+      <h3 className="font-display text-sm text-accent">Tamers</h3>
       <Row name="You" hp={state.hp} highlight />
       {state.bots
         .map((b, i) => ({ b, i }))
