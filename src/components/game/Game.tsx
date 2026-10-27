@@ -28,8 +28,8 @@ export function Game() {
       <main className="grid min-h-screen place-items-center p-6">
         <div className="text-center">
           <div className="mb-6 flex justify-center gap-2">
-            {[6, 25, 150, 149, 9].map((id) => (
-              <Sprite key={id} id={id} size={80} />
+            {[1, 2, 65, 57, 56].map((id) => (
+              <Sprite key={id} id={id} star={3} size={80} />
             ))}
           </div>
           <h1 className="font-display text-5xl text-accent md:text-7xl">Digi Tactics</h1>

@@ -103,7 +103,7 @@ export function Bench({ state, dispatch, onInspect }: { state: GameState; dispat
               onDragStart={(e) => e.dataTransfer.setData("text/plain", JSON.stringify({ zone: "bench", i }))}
               onClick={() => onInspect(u.defId, u.star, { zone: "bench", i })}
               className="flex cursor-grab flex-col items-center"
-              title={`${DEF_BY_ID.get(u.defId)?.name} ★${u.star}`}
+              title={`${DEF_BY_ID.get(u.defId)?.names[u.star - 1]} ★${u.star}`}
             >
               <Stars n={u.star} />
               <Sprite id={u.defId} star={u.star} size={52} />
