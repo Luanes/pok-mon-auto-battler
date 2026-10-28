@@ -31,6 +31,8 @@ export interface CombatEvent {
   from: string;
   to: string | null;
   ability: Ability;
+  /** Ally healed by a heal cast. */
+  ally?: string;
 }
 export interface CombatResult {
   units: { uid: string; defId: number; star: number; side: 0 | 1 }[];
@@ -176,6 +178,7 @@ export function simulate(home: Placed[], away: Placed[], seed: number): CombatRe
           const allies = units.filter((a) => a.alive && a.side === u.side);
           const low = allies.reduce((m, a) => (a.hp / a.maxHp < m.hp / m.maxHp ? a : m), allies[0]);
           low.hp = Math.min(low.maxHp, low.hp + u.power * 1.1);
+          ev[ev.length - 1].ally = low.uid;
           damage(target, u.power * 0.4);
         } else if (u.ability === "shield") {
           u.shield += u.power * 1.6;
