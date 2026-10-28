@@ -53,34 +53,35 @@
 }
 
 :root {
-  --radius: 0.75rem;
-  /* Stadium at dusk: deep teal night, cream panels, pokéball red, trophy gold */
-  --background: oklch(0.22 0.04 220);
-  --foreground: oklch(0.96 0.02 85);
-  --card: oklch(0.28 0.045 220);
-  --card-foreground: oklch(0.96 0.02 85);
-  --popover: oklch(0.26 0.045 220);
-  --popover-foreground: oklch(0.96 0.02 85);
-  --primary: oklch(0.62 0.21 27);
-  --primary-foreground: oklch(0.98 0.01 85);
-  --secondary: oklch(0.35 0.05 220);
-  --secondary-foreground: oklch(0.96 0.02 85);
-  --muted: oklch(0.32 0.04 220);
-  --muted-foreground: oklch(0.75 0.03 210);
-  --accent: oklch(0.83 0.16 85);
-  --accent-foreground: oklch(0.22 0.04 220);
+  --radius: 0.5rem;
+  /* Digital World: dark data-space navy, digivice cyan, courage orange, crest gold */
+  --background: oklch(0.17 0.04 250);
+  --foreground: oklch(0.96 0.02 220);
+  --card: oklch(0.22 0.05 250);
+  --card-foreground: oklch(0.96 0.02 220);
+  --popover: oklch(0.21 0.05 250);
+  --popover-foreground: oklch(0.96 0.02 220);
+  --primary: oklch(0.68 0.2 45);
+  --primary-foreground: oklch(0.15 0.04 250);
+  --secondary: oklch(0.28 0.06 250);
+  --secondary-foreground: oklch(0.96 0.02 220);
+  --muted: oklch(0.27 0.05 250);
+  --muted-foreground: oklch(0.74 0.05 225);
+  --accent: oklch(0.82 0.14 200);
+  --accent-foreground: oklch(0.15 0.04 250);
   --destructive: oklch(0.6 0.22 25);
   --destructive-foreground: oklch(0.98 0.01 85);
-  --border: oklch(0.42 0.05 215);
-  --input: oklch(0.42 0.05 215);
-  --ring: oklch(0.83 0.16 85);
-  --gold: oklch(0.85 0.16 88);
-  --hp: oklch(0.75 0.19 145);
-  --hp-enemy: oklch(0.65 0.21 27);
-  --mana: oklch(0.72 0.14 235);
+  --border: oklch(0.45 0.09 220);
+  --input: oklch(0.42 0.07 230);
+  --ring: oklch(0.82 0.14 200);
+  --gold: oklch(0.86 0.16 88);
+  --hp: oklch(0.78 0.2 145);
+  --hp-enemy: oklch(0.65 0.22 25);
+  --mana: oklch(0.78 0.14 210);
   --shield: oklch(0.95 0.02 85);
-  --tile: oklch(0.52 0.09 175);
-  --tile-enemy: oklch(0.42 0.07 30);
+  --tile: oklch(0.45 0.1 205);
+  --tile-enemy: oklch(0.38 0.1 330);
+  --digi-line: oklch(0.82 0.14 200 / 0.08);
   --tier-1: oklch(0.7 0.02 230);
   --tier-2: oklch(0.7 0.17 145);
   --tier-3: oklch(0.66 0.15 240);
@@ -94,14 +95,28 @@
   --type-metal: oklch(0.62 0.08 75);
   --type-virus: oklch(0.55 0.18 280);
   --type-nature: oklch(0.75 0.03 90);
-  --shadow-panel: 0 10px 30px -12px oklch(0.1 0.03 220 / 0.8);
-  --gradient-stage: radial-gradient(ellipse at 50% 30%, oklch(0.32 0.06 200), oklch(0.18 0.04 225) 70%);
+  --shadow-panel: 0 0 0 1px oklch(0.82 0.14 200 / 0.12), 0 10px 30px -12px oklch(0.05 0.03 250 / 0.9), inset 0 0 24px -12px oklch(0.82 0.14 200 / 0.35);
+  --gradient-stage: radial-gradient(ellipse at 50% 25%, oklch(0.3 0.09 235), oklch(0.14 0.04 255) 70%);
+  --fx-fire: oklch(0.72 0.21 45);
+  --fx-ice: oklch(0.88 0.09 220);
+  --fx-thunder: oklch(0.9 0.17 100);
+  --fx-water: oklch(0.68 0.15 240);
+  --fx-leaf: oklch(0.78 0.19 140);
+  --fx-dark: oklch(0.55 0.2 310);
+  --fx-holy: oklch(0.95 0.08 90);
+  --fx-steel: oklch(0.8 0.03 240);
+  --fx-wind: oklch(0.88 0.1 170);
+  --fx-poison: oklch(0.65 0.2 320);
+  --fx-beam: oklch(0.82 0.14 200);
 }
 
 @layer base {
   * { border-color: var(--color-border); }
   body {
-    background: var(--gradient-stage);
+    background:
+      linear-gradient(var(--digi-line) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, var(--digi-line) 1px, transparent 1px) 0 0 / 32px 32px,
+      var(--gradient-stage);
     background-attachment: fixed;
     color: var(--color-foreground);
     font-family: var(--font-sans);
@@ -113,7 +128,8 @@
   .panel {
     background: color-mix(in oklab, var(--card) 88%, transparent);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: 2px;
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
     box-shadow: var(--shadow-panel);
     backdrop-filter: blur(6px);
   }
@@ -149,4 +165,64 @@
 @keyframes cast {
   0% { transform: scale(0.3); opacity: 1; }
   100% { transform: scale(1.8); opacity: 0; }
+}
+
+/* ---------- Digital World chrome ---------- */
+.digi-title {
+  background: linear-gradient(180deg, var(--gold), var(--primary));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px 0 var(--background)) drop-shadow(0 0 18px color-mix(in oklab, var(--accent) 45%, transparent));
+}
+.digi-code {
+  font-family: ui-monospace, monospace; letter-spacing: 0.3em;
+  color: color-mix(in oklab, var(--accent) 55%, transparent);
+}
+.hex { box-shadow: inset 0 0 12px var(--accent); }
+
+/* ---------- Special move FX ---------- */
+.fx-fire { --fx: var(--fx-fire); } .fx-ice { --fx: var(--fx-ice); } .fx-thunder { --fx: var(--fx-thunder); }
+.fx-water { --fx: var(--fx-water); } .fx-leaf { --fx: var(--fx-leaf); } .fx-dark { --fx: var(--fx-dark); }
+.fx-holy { --fx: var(--fx-holy); } .fx-steel { --fx: var(--fx-steel); } .fx-wind { --fx: var(--fx-wind); }
+.fx-poison { --fx: var(--fx-poison); } .fx-beam { --fx: var(--fx-beam); }
+.cast-ring { border: 4px solid var(--fx, var(--accent)); box-shadow: 0 0 20px var(--fx, var(--accent)); }
+
+.fx-root { position: absolute; width: 0; height: 0; pointer-events: none; transform-style: preserve-3d; z-index: 30; }
+.fx-root > span { position: absolute; }
+.fx-travel { left: 0; top: 0; transform-style: preserve-3d; animation: fx-travel 0.38s cubic-bezier(.5,0,.8,.6) forwards; }
+.fx-orb {
+  position: absolute; left: -11px; top: -40px; width: 22px; height: 22px; border-radius: 9999px;
+  background: radial-gradient(circle, var(--foreground) 15%, var(--fx) 55%, transparent 72%);
+  box-shadow: 0 0 18px 6px var(--fx); transform: rotateX(-46deg);
+}
+.fx-thunder .fx-orb, .fx-beam .fx-orb { border-radius: 3px; width: 10px; height: 34px; left: -5px; top: -52px; }
+.fx-leaf .fx-orb, .fx-wind .fx-orb { border-radius: 70% 0; }
+.fx-burst {
+  width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 9999px; opacity: 0;
+  background: radial-gradient(circle, var(--foreground) 0%, var(--fx) 35%, transparent 70%);
+  animation: fx-burst 0.5s 0.34s ease-out forwards;
+}
+.ab-blast .fx-burst { width: 190px; height: 190px; margin: -95px 0 0 -95px; }
+.fx-dark .fx-burst, .fx-poison .fx-burst { background: radial-gradient(circle, var(--fx) 0%, color-mix(in oklab, var(--fx) 50%, transparent) 40%, transparent 70%); }
+.fx-dome {
+  width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 9999px; left: 0; top: 0;
+  border: 3px solid var(--fx); box-shadow: 0 0 22px var(--fx), inset 0 0 22px var(--fx);
+  animation: fx-dome 0.8s ease-out forwards;
+}
+.fx-heal {
+  width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 9999px;
+  background: radial-gradient(circle, color-mix(in oklab, var(--fx-leaf) 70%, transparent), transparent 70%);
+  animation: fx-dome 0.8s 0.1s ease-out both;
+}
+.fx-label {
+  left: 0; top: -70px; white-space: nowrap; font-size: 12px; color: var(--fx);
+  -webkit-text-stroke: 3px var(--background); paint-order: stroke fill;
+  transform: translateX(-50%) rotateX(-46deg); transform-origin: 50% 100%;
+  animation: fx-label 0.75s ease-out forwards;
+}
+@keyframes fx-travel { from { transform: translate(0, 0); opacity: 1; } 90% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+@keyframes fx-burst { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+@keyframes fx-dome { 0% { transform: scale(0.3); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
+@keyframes fx-label {
+  0% { opacity: 0; translate: 0 8px; scale: 0.6; } 20% { opacity: 1; translate: 0 0; scale: 1.1; }
+  80% { opacity: 1; } 100% { opacity: 0; translate: 0 -10px; scale: 1; }
 }

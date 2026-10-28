@@ -1,5 +1,6 @@
 import { useState, type Dispatch } from "react";
 import { DEF_BY_ID } from "@/game/data";
+import { moveOf } from "@/game/moves";
 import { GRID_ROWS, type CombatResult } from "@/game/combat";
 import { BOARD_COLS, BOARD_ROWS } from "@/game/rules";
 import type { Action, GameState, Loc } from "@/game/state";
@@ -9,6 +10,7 @@ import { Bar, Sprite, Stars } from "./bits";
 const W = 84;
 const ROW_STEP = 64;
 const H = 80;
+const FX_WINDOW = 14;
 
 function pos(row: number, col: number) {
   return { left: col * W + (row % 2 ? W / 2 : 0), top: row * ROW_STEP };
@@ -69,6 +71,8 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
   let shown: Shown[] = [];
   const hits = new Set<string>();
   const casts = new Map<string, string>();
+  type FxItem = { key: string; fx: string; ability: string; name: string; x: number; y: number; dx: number; dy: number; ax?: number; ay?: number };
+  const fxs: FxItem[] = [];
   if (combat) {
     const f = combat.frames[Math.min(frame, combat.frames.length - 1)];
     const meta = new Map(combat.units.map((u) => [u.uid, u]));
@@ -78,7 +82,27 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
     });
     for (const ev of combat.events[frame] ?? []) {
       if (ev.to) hits.add(ev.to);
-      if (ev.kind === "cast") casts.set(ev.from, ev.ability);
+      if (ev.kind === "cast") casts.set(ev.from, moveOf(meta.get(ev.from)!.defId).fx);
+    }
+    const center = (r: number, c: number) => {
+      const p = pos(r, c);
+      return { x: p.left + (W - 4) / 2, y: p.top + H / 2 };
+    };
+    for (let fi = Math.max(0, frame - FX_WINDOW); fi <= frame; fi++) {
+      const fr = combat.frames[fi];
+      const at = new Map(fr.map((u) => [u.uid, u]));
+      for (const ev of combat.events[fi] ?? []) {
+        if (ev.kind !== "cast") continue;
+        const src = at.get(ev.from);
+        if (!src) continue;
+        const mv = moveOf(meta.get(ev.from)!.defId);
+        const a = center(src.row, src.col);
+        const tu = ev.to ? at.get(ev.to) : null;
+        const b = tu ? center(tu.row, tu.col) : a;
+        const al = ev.ally ? at.get(ev.ally) : null;
+        const c = al ? center(al.row, al.col) : null;
+        fxs.push({ key: `${fi}-${ev.from}`, fx: mv.fx, ability: ev.ability, name: mv.name, x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, ax: c ? c.x - a.x : undefined, ay: c ? c.y - a.y : undefined });
+      }
     }
   } else {
     shown = state.board.map((u) => ({ ...u, row: u.row + BOARD_ROWS, enemy: false, alive: true }));
@@ -120,13 +144,31 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
                 <div className={cn("relative", hits.has(u.uid) && "hit")}>
                   <Sprite id={u.defId} star={u.star} size={size} className={u.enemy ? "-scale-x-100" : ""} />
                   {casts.has(u.uid) && (
-                    <div key={frame} className="cast-ring absolute inset-0 rounded-full border-4 border-accent" />
+                    <div key={frame} className={cn("cast-ring absolute inset-0 rounded-full", `fx-${casts.get(u.uid)}`)} />
                   )}
                 </div>
               </div>
             </div>
           );
         })}
+        {fxs.map((f) => (
+          <div
+            key={f.key}
+            className={cn("fx-root", `fx-${f.fx}`, `ab-${f.ability}`)}
+            style={{ left: f.x, top: f.y, ["--dx" as string]: `${f.dx}px`, ["--dy" as string]: `${f.dy}px` }}
+          >
+            {f.ability === "shield" ? (
+              <span className="fx-dome" />
+            ) : (
+              <>
+                <span className="fx-travel"><span className="fx-orb" /></span>
+                <span className="fx-burst" style={{ left: f.dx, top: f.dy }} />
+              </>
+            )}
+            {f.ax != null && <span className="fx-heal" style={{ left: f.ax, top: f.ay }} />}
+            <span className="fx-label font-display">{f.name}!</span>
+          </div>
+        ))}
       </div>
     </div>
   );

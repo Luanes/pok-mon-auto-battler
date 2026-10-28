@@ -116,40 +116,38 @@ export interface SynergyTier {
   count: number;
   text: string;
 }
-export const SYNERGIES: Record<PokeType, SynergyTier[]> = {
-  roar: [
-    { count: 2, text: "+15% attack" },
-    { count: 4, text: "+40% attack" },
-  ],
-  deep: [
-    { count: 2, text: "Start with +25 energy" },
-    { count: 4, text: "Start with +50 energy" },
-  ],
-  jungle: [
-    { count: 2, text: "Heal 2% max HP per second" },
-    { count: 4, text: "Heal 5% max HP per second" },
-  ],
-  wind: [
-    { count: 2, text: "+20% attack speed" },
-    { count: 4, text: "+50% attack speed" },
-  ],
-  nightmare: [
-    { count: 2, text: "+30% move power" },
-    { count: 4, text: "+75% move power" },
-  ],
-  metal: [
-    { count: 2, text: "+25 defense" },
-    { count: 4, text: "+60 defense" },
-  ],
-  virus: [
-    { count: 2, text: "+25% max HP" },
-    { count: 3, text: "+50% max HP" },
-  ],
-  nature: [
-    { count: 2, text: "All stats +10%" },
-    { count: 4, text: "All stats +22%" },
-  ],
+/** Numeric bonus per active tier, used by combat. Index = tier. */
+export const SYNERGY_VALUES: Record<PokeType, number[]> = {
+  roar: [0.15, 0.35, 0.6], // + attack
+  deep: [20, 40, 70], // starting energy
+  jungle: [0.02, 0.04, 0.07], // regen % max HP / s
+  wind: [0.15, 0.35, 0.6], // + attack speed
+  nightmare: [0.25, 0.6, 1.1], // + move power
+  metal: [20, 45, 80], // + defense
+  virus: [0.2, 0.4, 0.7], // + max HP
+  nature: [0.08, 0.18, 0.3], // all stats
 };
+const COUNTS: Record<PokeType, number[]> = {
+  roar: [2, 4, 6], deep: [2, 4, 6], jungle: [2, 4, 6], wind: [2, 4, 6],
+  nightmare: [3, 6, 9], metal: [2, 4, 6], virus: [2, 4, 6], nature: [2, 4, 6],
+};
+const pct = (v: number) => `${Math.round(v * 100)}%`;
+const TEXT: Record<PokeType, (v: number) => string> = {
+  roar: (v) => `Dragon's Roar Digimon gain +${pct(v)} attack`,
+  deep: (v) => `Deep Savers start combat with +${v} energy`,
+  jungle: (v) => `Jungle Troopers heal ${pct(v)} max HP per second`,
+  wind: (v) => `Wind Guardians gain +${pct(v)} attack speed`,
+  nightmare: (v) => `Nightmare Soldiers' special moves hit +${pct(v)} harder`,
+  metal: (v) => `Metal Empire Digimon gain +${v} defense`,
+  virus: (v) => `Virus Busters gain +${pct(v)} max HP`,
+  nature: (v) => `Nature Spirits gain +${pct(v)} HP, attack and move power`,
+};
+export const SYNERGIES = Object.fromEntries(
+  (Object.keys(COUNTS) as PokeType[]).map((t) => [
+    t,
+    COUNTS[t].map((count, i) => ({ count, text: TEXT[t](SYNERGY_VALUES[t][i]) })),
+  ]),
+) as Record<PokeType, SynergyTier[]>;
 
 /** Count distinct Digimon per type (duplicates don't stack, like TFT). */
 export function countTypes(ids: number[]): Record<PokeType, number> {

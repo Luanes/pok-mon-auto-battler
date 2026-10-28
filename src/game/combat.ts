@@ -1,5 +1,5 @@
 import { DEF_BY_ID, baseStats, type Ability, type PokeType } from "./data";
-import { activeTiers, BOARD_COLS, BOARD_ROWS } from "./rules";
+import { activeTiers, BOARD_COLS, BOARD_ROWS, SYNERGY_VALUES } from "./rules";
 import { makeRng } from "./rng";
 
 export const GRID_ROWS = BOARD_ROWS * 2;
@@ -31,6 +31,8 @@ export interface CombatEvent {
   from: string;
   to: string | null;
   ability: Ability;
+  /** Ally healed by a heal cast. */
+  ally?: string;
 }
 export interface CombatResult {
   units: { uid: string; defId: number; star: number; side: 0 | 1 }[];
@@ -74,28 +76,23 @@ export function toGrid(side: 0 | 1, row: number, col: number) {
 
 function buildSide(placed: Placed[], side: 0 | 1): Sim[] {
   const tiers = activeTiers(placed.map((p) => p.defId));
-  const t = (k: PokeType) => tiers[k];
   return placed.map((p) => {
     const def = DEF_BY_ID.get(p.defId)!;
     const s = baseStats(def, p.star);
-    const has = (k: PokeType) => def.types.includes(k) && t(k) >= 0;
+    const v = (k: PokeType) => (def.types.includes(k) && tiers[k] >= 0 ? SYNERGY_VALUES[k][tiers[k]] : 0);
     let { maxHp, atk, as, power } = s;
     let defense = s.def;
-    let mana = 0;
-    let regen = 0;
-    if (has("roar")) atk *= t("roar") === 1 ? 1.4 : 1.15;
-    if (has("deep")) mana += t("deep") === 1 ? 50 : 25;
-    if (has("jungle")) regen = maxHp * (t("jungle") === 1 ? 0.05 : 0.02);
-    if (has("wind")) as *= t("wind") === 1 ? 1.5 : 1.2;
-    if (has("nightmare")) power *= t("nightmare") === 1 ? 1.75 : 1.3;
-    if (has("metal")) defense += t("metal") === 1 ? 60 : 25;
-    if (has("virus")) maxHp *= t("virus") === 1 ? 1.5 : 1.25;
-    if (has("nature")) {
-      const m = t("nature") === 1 ? 1.22 : 1.1;
-      maxHp *= m;
-      atk *= m;
-      power *= m;
-    }
+    atk *= 1 + v("roar");
+    const mana = v("deep");
+    as *= 1 + v("wind");
+    power *= 1 + v("nightmare");
+    defense += v("metal");
+    maxHp *= 1 + v("virus");
+    const n = 1 + v("nature");
+    maxHp *= n;
+    atk *= n;
+    power *= n;
+    const regen = maxHp * v("jungle");
     const g = toGrid(side, p.row, p.col);
     return {
       uid: p.uid,
@@ -181,6 +178,7 @@ export function simulate(home: Placed[], away: Placed[], seed: number): CombatRe
           const allies = units.filter((a) => a.alive && a.side === u.side);
           const low = allies.reduce((m, a) => (a.hp / a.maxHp < m.hp / m.maxHp ? a : m), allies[0]);
           low.hp = Math.min(low.maxHp, low.hp + u.power * 1.1);
+          ev[ev.length - 1].ally = low.uid;
           damage(target, u.power * 0.4);
         } else if (u.ability === "shield") {
           u.shield += u.power * 1.6;
