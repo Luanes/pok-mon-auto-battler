@@ -57,3 +57,10 @@ describe("determinism", () => {
     expect(s.board).toHaveLength(3);
   });
 });
+
+import { SHOP_ODDS as _ODDS, POOL_SIZE as _POOL, MAX_LEVEL as _MAX } from "@/game/rules";
+describe("shop & pool rules", () => {
+  it("pool copies per cost", () => expect(_POOL).toEqual({ 1: 30, 2: 25, 3: 18, 4: 10, 5: 9 }));
+  it("level 9 odds and max level", () => { expect(_ODDS[9]).toEqual([10, 17, 25, 33, 15]); expect(_MAX).toBe(9); });
+  it("every level sums to 100", () => { for (let l = 1; l <= 9; l++) expect(_ODDS[l].reduce((a, b) => a + b, 0)).toBe(100); });
+});
