@@ -29,13 +29,13 @@ export const SHOP_ODDS: Record<number, number[]> = {
   4: [55, 30, 15, 0, 0],
   5: [45, 33, 20, 2, 0],
   6: [30, 40, 25, 5, 0],
-  7: [19, 30, 35, 15, 1],
-  8: [18, 25, 32, 22, 3],
-  9: [10, 20, 25, 35, 10],
+  7: [19, 30, 40, 10, 1],
+  8: [15, 20, 32, 30, 3],
+  9: [10, 17, 25, 33, 15],
 };
 
 /** Copies of each Digimon in the shared pool, by cost. */
-export const POOL_SIZE: Record<number, number> = { 1: 29, 2: 22, 3: 18, 4: 12, 5: 10 };
+export const POOL_SIZE: Record<number, number> = { 1: 30, 2: 25, 3: 18, 4: 10, 5: 9 };
 
 export function interest(gold: number) {
   return Math.min(MAX_INTEREST, Math.floor(gold / 10));
