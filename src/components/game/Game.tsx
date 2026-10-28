@@ -34,7 +34,7 @@ export function Game() {
           </div>
           <h1 className="font-display text-5xl text-accent md:text-7xl">Digi Tactics</h1>
           <p className="mx-auto mt-4 max-w-md text-muted-foreground">
-            Build a team, stack field bonuses, merge three of a kind, and outlast seven Gym Leaders in auto-battles.
+            Build a team, stack field bonuses, merge three of a kind, and outlast seven rival Tamers in auto-battles.
           </p>
           <Button size="lg" className="mt-8 font-display" onClick={() => dispatch({ type: "NEW_GAME", seed: Date.now() >>> 0 })}>
             Start game
