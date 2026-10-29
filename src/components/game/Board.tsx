@@ -71,16 +71,18 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
   let shown: Shown[] = [];
   const hits = new Set<string>();
   const casts = new Map<string, string>();
-  type FxItem = { key: string; fx: string; ability: string; name: string; x: number; y: number; dx: number; dy: number; ax?: number; ay?: number };
+  type FxItem = { key: string; fx: string; ability: string; name: string; x: number; y: number; dx: number; dy: number; ax?: number | undefined; ay?: number | undefined };
   const fxs: FxItem[] = [];
   if (combat) {
-    const f = combat.frames[Math.min(frame, combat.frames.length - 1)];
+    const last = Math.max(0, combat.frames.length - 1);
+    const fNow = Math.min(frame, last);
+    const f = combat.frames[fNow] ?? [];
     const meta = new Map(combat.units.map((u) => [u.uid, u]));
     shown = f.map((u) => {
-      const m = meta.get(u.uid)!;
-      return { ...u, defId: m.defId, star: m.star, enemy: m.side === 1 };
+      const m = meta.get(u.uid);
+      return { ...u, defId: m?.defId ?? 0, star: m?.star ?? 1, enemy: m?.side === 1 };
     });
-    for (const ev of combat.events[frame] ?? []) {
+    for (const ev of combat.events[fNow] ?? []) {
       if (ev.to) hits.add(ev.to);
       if (ev.kind === "cast") casts.set(ev.from, moveOf(meta.get(ev.from)!.defId).fx);
     }
@@ -88,8 +90,8 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
       const p = pos(r, c);
       return { x: p.left + (W - 4) / 2, y: p.top + H / 2 };
     };
-    for (let fi = Math.max(0, frame - FX_WINDOW); fi <= frame; fi++) {
-      const fr = combat.frames[fi];
+    for (let fi = Math.max(0, fNow - FX_WINDOW); fi <= fNow; fi++) {
+      const fr = combat.frames[fi] ?? [];
       const at = new Map(fr.map((u) => [u.uid, u]));
       for (const ev of combat.events[fi] ?? []) {
         if (ev.kind !== "cast") continue;
