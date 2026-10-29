@@ -73,6 +73,9 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
   const casts = new Map<string, string>();
   type FxItem = { key: string; fx: string; ability: string; name: string; x: number; y: number; dx: number; dy: number; ax?: number | undefined; ay?: number | undefined };
   const fxs: FxItem[] = [];
+  const lunges = new Map<string, { x: number; y: number }>();
+  type Shot = { key: string; fx: string; x: number; y: number; dx: number; dy: number };
+  const shots: Shot[] = [];
   if (combat) {
     const last = Math.max(0, combat.frames.length - 1);
     const fNow = Math.min(frame, last);
@@ -94,6 +97,22 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
       const fr = combat.frames[fi] ?? [];
       const at = new Map(fr.map((u) => [u.uid, u]));
       for (const ev of combat.events[fi] ?? []) {
+        if (ev.kind === "attack" && ev.to && fNow - fi <= 5) {
+          const src = at.get(ev.from);
+          const tu = at.get(ev.to);
+          if (src && tu) {
+            const a = center(src.row, src.col);
+            const b = center(tu.row, tu.col);
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const d = Math.hypot(dx, dy) || 1;
+            if (d > W * 1.5) {
+              shots.push({ key: `a${fi}-${ev.from}`, fx: moveOf(meta.get(ev.from)?.defId ?? 1).fx, x: a.x, y: a.y, dx, dy });
+            } else if (fNow - fi <= 1) {
+              const k = fNow === fi ? 18 : 8;
+              lunges.set(ev.from, { x: (dx / d) * k, y: (dy / d) * k });
+            }
+          }
+        }
         if (ev.kind !== "cast") continue;
         const src = at.get(ev.from);
         if (!src) continue;
@@ -125,7 +144,10 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
             <div
               key={u.uid}
               className={cn("unit-stand", !u.alive && "opacity-0 transition-opacity duration-500")}
-              style={{ left: p.left, top: p.top, width: W - 4, height: H }}
+              style={{
+                left: p.left, top: p.top, width: W - 4, height: H,
+                translate: lunges.has(u.uid) ? `${lunges.get(u.uid)!.x}px ${lunges.get(u.uid)!.y}px` : undefined,
+              }}
             >
               <div
                 className={cn("unit-upright absolute inset-x-0 bottom-1/3 flex cursor-pointer flex-col items-center", planning && "cursor-grab")}
@@ -153,6 +175,16 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
             </div>
           );
         })}
+        {shots.map((sh) => (
+          <div
+            key={sh.key}
+            className={cn("fx-root", `fx-${sh.fx}`)}
+            style={{ left: sh.x, top: sh.y, ["--dx" as string]: `${sh.dx}px`, ["--dy" as string]: `${sh.dy}px` }}
+          >
+            <span className="shot-travel"><span className="shot" /><span className="shot shot-trail" /></span>
+            <span className="shot-pop" style={{ left: sh.dx, top: sh.dy }} />
+          </div>
+        ))}
         {fxs.map((f) => (
           <div
             key={f.key}
@@ -160,11 +192,15 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
             style={{ left: f.x, top: f.y, ["--dx" as string]: `${f.dx}px`, ["--dy" as string]: `${f.dy}px` }}
           >
             {f.ability === "shield" ? (
-              <span className="fx-dome" />
+              <>
+                <span className="fx-dome" />
+                <ElementImpact fx={f.fx} x={0} y={0} />
+              </>
             ) : (
               <>
-                <span className="fx-travel"><span className="fx-orb" /></span>
+                <ElementTravel fx={f.fx} dx={f.dx} dy={f.dy} />
                 <span className="fx-burst" style={{ left: f.dx, top: f.dy }} />
+                <ElementImpact fx={f.fx} x={f.dx} y={f.dy} big={f.ability === "blast"} />
               </>
             )}
             {f.ax != null && <span className="fx-heal" style={{ left: f.ax, top: f.ay }} />}
@@ -173,5 +209,65 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
         ))}
       </div>
     </div>
+  );
+}
+
+/* ---------- Element-specific special move visuals (presentation only) ---------- */
+const PARTS: Record<string, number> = {
+  fire: 14, ice: 10, thunder: 8, water: 12, leaf: 9, dark: 10, holy: 10, steel: 3, wind: 3, poison: 10, beam: 8,
+};
+
+function ElementImpact({ fx, x, y, big }: { fx: string; x: number; y: number; big?: boolean }) {
+  const n = Math.round((PARTS[fx] ?? 8) * (big ? 1.5 : 1));
+  return (
+    <span className={cn("fx-impact", `imp-${fx}`, big && "imp-big")} style={{ left: x, top: y }}>
+      <span className="imp-up">
+        {fx === "holy" && <i className="holy-pillar" />}
+        {fx === "dark" && <i className="dark-void" />}
+        {(fx === "water" || fx === "wind") && <i className="imp-ring" />}
+        {Array.from({ length: n }).map((_, i) => {
+          const a = (i / n) * 360 + ((i * 47) % 30);
+          const r = 22 + ((i * 37) % 28);
+          return (
+            <i
+              key={i}
+              className="p"
+              style={{
+                ["--a" as string]: `${a}deg`,
+                ["--r" as string]: `${r * (big ? 1.5 : 1)}px`,
+                ["--d" as string]: `${(i % 5) * 0.04}s`,
+                ["--s" as string]: `${0.7 + ((i * 13) % 7) / 10}`,
+                ["--x" as string]: `${((i * 29) % 50) - 25}px`,
+              }}
+            />
+          );
+        })}
+      </span>
+    </span>
+  );
+}
+
+function ElementTravel({ fx, dx, dy }: { fx: string; dx: number; dy: number }) {
+  const len = Math.hypot(dx, dy);
+  const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+  if (fx === "beam" || fx === "thunder" || fx === "holy") {
+    const pts = Array.from({ length: 9 }, (_, i) => `${(i / 8) * len},${i === 0 || i === 8 ? 15 : 15 + (i % 2 ? -11 : 11)}`).join(" ");
+    return (
+      <span className="fx-line" style={{ width: len, transform: `rotate(${ang}deg) translateZ(34px)` }}>
+        {fx === "thunder" ? (
+          <svg width={len} height={30} className="bolt">
+            <polyline points={pts} />
+          </svg>
+        ) : (
+          <i className={cn("beam", fx === "holy" && "beam-holy")} />
+        )}
+      </span>
+    );
+  }
+  return (
+    <span className="fx-travel">
+      <span className={cn("fx-orb", `orb-${fx}`)} />
+      {fx === "fire" && <span className="fx-orb orb-fire orb-trail" />}
+    </span>
   );
 }
