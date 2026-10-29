@@ -64,3 +64,13 @@ describe("shop & pool rules", () => {
   it("level 9 odds and max level", () => { expect(_ODDS[9]).toEqual([10, 17, 25, 33, 15]); expect(_MAX).toBe(9); });
   it("every level sums to 100", () => { for (let l = 1; l <= 9; l++) expect(_ODDS[l].reduce((a, b) => a + b, 0)).toBe(100); });
 });
+
+describe("field synergies", () => {
+  it("Nightmare needs 3 distinct Digimon", () => {
+    expect(activeTiers([28, 29]).nightmare).toBe(-1);
+    expect(activeTiers([28, 29, 39]).nightmare).toBe(0);
+  });
+  it("other fields reach tier 3 at 6", () => {
+    expect(activeTiers([7, 11, 1, 5, 8, 34]).roar).toBe(2);
+  });
+});

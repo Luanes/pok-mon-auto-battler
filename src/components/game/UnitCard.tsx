@@ -2,6 +2,7 @@ import { Coins, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { baseStats, DEF_BY_ID, type Ability } from "@/game/data";
 import { cost, sellValue } from "@/game/rules";
+import { moveOf } from "@/game/moves";
 import { cn } from "@/lib/utils";
 import { Sprite, Stars, TIER_BG, TIER_BORDER, TypeBadge } from "./bits";
 
@@ -54,7 +55,10 @@ export function UnitCard({
             </div>
           ))}
         </dl>
-        <p className="mt-3 text-xs leading-relaxed">{ABILITY_TEXT[s.ability](s.power)}</p>
+        <div className={cn("mt-3 rounded border-l-4 bg-secondary p-2", `fx-${moveOf(defId).fx}`)} style={{ borderColor: "var(--fx)" }}>
+          <p className="font-display text-sm" style={{ color: "var(--fx)" }}>{moveOf(defId).name}</p>
+          <p className="text-xs leading-relaxed">{ABILITY_TEXT[s.ability](s.power)}</p>
+        </div>
         {onSell && (
           <Button className="mt-4 w-full" onClick={onSell}>
             <Coins /> Sell for {sellValue(c, star)} gold
