@@ -32,7 +32,8 @@ export function Game() {
               <Sprite key={id} id={id} star={3} size={80} />
             ))}
           </div>
-          <h1 className="font-display text-5xl text-accent md:text-7xl">Digi Tactics</h1>
+          <p className="digi-code mb-2 text-xs">01000100 · DIGITAL WORLD · 01010100</p>
+          <h1 className="digi-title font-display text-5xl md:text-7xl">Digi Tactics</h1>
           <p className="mx-auto mt-4 max-w-md text-muted-foreground">
             Build a team, stack field bonuses, merge three of a kind, and outlast seven rival Tamers in auto-battles.
           </p>
@@ -49,7 +50,7 @@ export function Game() {
     return (
       <main className="grid min-h-screen place-items-center p-6 text-center">
         <div className="panel p-10">
-          <h1 className="font-display text-5xl text-accent">{place === 1 ? "Champion!" : `#${place} place`}</h1>
+          <h1 className="font-display text-5xl text-accent">{place === 1 ? "Digi Champion!" : `#${place} place`}</h1>
           <p className="mt-3 text-muted-foreground">You lasted {state.round - 1} rounds.</p>
           <Button size="lg" className="mt-6 font-display" onClick={() => dispatch({ type: "NEW_GAME", seed: Date.now() >>> 0 })}>
             Play again
@@ -65,7 +66,7 @@ export function Game() {
   return (
     <main className="mx-auto flex min-h-screen max-w-[1400px] flex-col gap-3 p-3">
       <header className="panel flex items-center justify-between px-4 py-2">
-        <span className="font-display text-lg text-accent">Digi Tactics</span>
+        <span className="flex items-baseline gap-3"><span className="digi-title font-display text-lg">Digi Tactics</span><span className="digi-code hidden text-[10px] md:inline">DIGITAL WORLD</span></span>
         <span className="font-display">Round {state.round}</span>
         <span className="flex items-center gap-1 font-semibold"><Heart className="h-4 w-4 text-primary" /> {state.hp}</span>
       </header>
