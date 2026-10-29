@@ -71,7 +71,7 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
   let shown: Shown[] = [];
   const hits = new Set<string>();
   const casts = new Map<string, string>();
-  type FxItem = { key: string; fx: string; ability: string; name: string; x: number; y: number; dx: number; dy: number; ax?: number; ay?: number };
+  type FxItem = { key: string; fx: string; ability: string; name: string; x: number; y: number; dx: number; dy: number; ax?: number | undefined; ay?: number | undefined };
   const fxs: FxItem[] = [];
   if (combat) {
     const last = Math.max(0, combat.frames.length - 1);
