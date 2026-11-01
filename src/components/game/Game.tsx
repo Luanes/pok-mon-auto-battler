@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from "react";
+import { useCallback, useEffect, useReducer, useState } from "react";
 import { Heart, Swords } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { initialState, placement, reducer } from "@/game/state";
@@ -6,6 +6,7 @@ import { Board } from "./Board";
 import { Bench, Opponents, Shop, Synergies } from "./Panels";
 import { Sprite } from "./bits";
 import { UnitCard } from "./UnitCard";
+import { Digivolution } from "./Digivolution";
 import type { Loc } from "@/game/state";
 
 export function Game() {
@@ -15,6 +16,8 @@ export function Game() {
   const onInspect = (defId: number, star: 1 | 2 | 3, loc: Loc | null) => setInspect({ defId, star, loc });
   const combat = state.combat;
   const done = combat ? frame >= combat.frames.length - 1 : false;
+  const evolution = state.digivolutions[0];
+  const completeEvolution = useCallback((id: string) => dispatch({ type: "DIGIVOLUTION_DONE", id }), []);
 
   useEffect(() => {
     if (!combat) return;
@@ -108,7 +111,7 @@ export function Game() {
           onSell={
             inspect.loc && (inspect.loc.zone === "bench" || state.phase === "planning")
               ? () => {
-                  dispatch({ type: "SELL", from: inspect.loc! });
+                  if (inspect.loc) dispatch({ type: "SELL", from: inspect.loc });
                   setInspect(null);
                 }
               : undefined
@@ -116,6 +119,7 @@ export function Game() {
         />
       )}
       <Shop state={state} dispatch={dispatch} />
+      {evolution && <Digivolution key={evolution.id} evolution={evolution} onComplete={completeEvolution} />}
     </main>
   );
 }
