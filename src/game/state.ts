@@ -15,6 +15,13 @@ export interface Bot {
   skill: number; // 0..1
 }
 
+export interface Digivolution {
+  id: string;
+  defId: number;
+  fromStar: 1 | 2;
+  toStar: 2 | 3;
+}
+
 export interface GameState {
   phase: "title" | "planning" | "combat" | "over";
   round: number;
@@ -34,6 +41,7 @@ export interface GameState {
   combat: CombatResult | null;
   log: string | null;
   nextUid: number;
+  digivolutions: Digivolution[];
 }
 
 const BOT_NAMES = ["Taichi", "Yamato", "Sora", "Koushiro", "Mimi", "Jou", "Takeru"];
@@ -43,7 +51,7 @@ export function initialState(): GameState {
     phase: "title", round: 1, seed: 1, pool: makePool(), shop: [], locked: false,
     gold: 0, level: START_LEVEL, xp: 0, hp: START_HP, streak: 0,
     bench: Array(BENCH_SIZE).fill(null), board: [], bots: [], opponent: null,
-    combat: null, log: null, nextUid: 1,
+    combat: null, log: null, nextUid: 1, digivolutions: [],
   };
 }
 
@@ -119,7 +127,15 @@ export function mergeUnits(s: GameState): GameState {
         const idx = state.bench.findIndex((b) => b?.uid === keep.uid);
         bench = bench.map((b, i) => (i === idx ? { uid: upgraded.uid, defId: upgraded.defId, star: upgraded.star } : b));
       }
-      state = { ...state, bench, board };
+      state = {
+        ...state, bench, board,
+        digivolutions: [...state.digivolutions, {
+          id: `${keep.uid}-${upgraded.star}`,
+          defId: keep.defId,
+          fromStar: keep.star as 1 | 2,
+          toStar: upgraded.star,
+        }],
+      };
       changed = true;
       break;
     }
@@ -129,6 +145,7 @@ export function mergeUnits(s: GameState): GameState {
 
 export type Action =
   | { type: "NEW_GAME"; seed: number }
+  | { type: "DIGIVOLUTION_DONE"; id: string }
   | { type: "BUY"; index: number }
   | { type: "REROLL" }
   | { type: "BUY_XP" }
@@ -163,6 +180,11 @@ export function reducer(s: GameState, a: Action): GameState {
   switch (a.type) {
     case "NEW_GAME":
       return newGame(a.seed);
+
+    case "DIGIVOLUTION_DONE":
+      return s.digivolutions[0]?.id === a.id
+        ? { ...s, digivolutions: s.digivolutions.slice(1) }
+        : s;
 
     case "BUY": {
       if (s.phase !== "planning" && s.phase !== "combat") return s;
