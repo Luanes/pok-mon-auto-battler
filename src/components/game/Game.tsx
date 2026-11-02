@@ -8,10 +8,12 @@ import { Sprite } from "./bits";
 import { UnitCard } from "./UnitCard";
 import { Digivolution } from "./Digivolution";
 import type { Loc } from "@/game/state";
+import type { PokeType } from "@/game/data";
 
 export function Game() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
   const [frame, setFrame] = useState(0);
+  const [highlightField, setHighlightField] = useState<PokeType | null>(null);
   const [inspect, setInspect] = useState<{ defId: number; star: 1 | 2 | 3; loc: Loc | null } | null>(null);
   const onInspect = (defId: number, star: 1 | 2 | 3, loc: Loc | null) => setInspect({ defId, star, loc });
   const combat = state.combat;
@@ -75,13 +77,13 @@ export function Game() {
       </header>
 
       <div className="grid flex-1 grid-cols-[220px_1fr_200px] gap-3">
-        <Synergies state={state} />
+        <Synergies state={state} onHighlight={setHighlightField} />
         <div className="relative flex flex-col">
           <div className="text-center text-sm text-muted-foreground">
             {oppName ? <>vs <span className="font-semibold text-foreground">{oppName}</span></> : "Drag Digimon onto the green tiles"}
             <span className="ml-3">Team {state.board.length}/{state.level}</span>
           </div>
-          <Board state={state} dispatch={dispatch} combat={combat} frame={frame} onInspect={onInspect} />
+          <Board state={state} dispatch={dispatch} combat={combat} frame={frame} onInspect={onInspect} highlightField={highlightField} />
           {state.phase === "planning" && (
             <div className="mt-2 flex flex-col items-center gap-1">
               {state.log && <p className="text-sm text-gold">{state.log}</p>}
@@ -102,7 +104,7 @@ export function Game() {
         <Opponents state={state} />
       </div>
 
-      <Bench state={state} dispatch={dispatch} onInspect={onInspect} />
+      <Bench state={state} dispatch={dispatch} onInspect={onInspect} highlightField={highlightField} />
       {inspect && (
         <UnitCard
           defId={inspect.defId}

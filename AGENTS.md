@@ -14,3 +14,4 @@
 - Never use Math.random in game logic; use `makeRng(seed)`. Why: determinism across clients.
 - Merges enqueue ordered digivolution events in the reducer; the UI acknowledges each event after its presentation. Why: chained upgrades must show every evolution without delaying or changing game rules.
 - Field presentation lives in a dedicated Synergies component and reads existing rule tiers without changing them; portaled details escape the clipped game panels.
+- Owned field highlights are shared through Game; board drops resolve projected tile centers or occupied sprite locations, and all owned-unit drags use a transparent canvas preview. Why: tilted presentation must not block reducer swaps or contaminate the drag image.

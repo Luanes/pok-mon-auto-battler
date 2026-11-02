@@ -1,11 +1,12 @@
-import { useState, type Dispatch } from "react";
-import { DEF_BY_ID } from "@/game/data";
+import { useRef, useState, type Dispatch } from "react";
+import { DEF_BY_ID, type PokeType } from "@/game/data";
 import { moveOf } from "@/game/moves";
 import { GRID_ROWS, type CombatResult } from "@/game/combat";
 import { BOARD_COLS, BOARD_ROWS } from "@/game/rules";
 import type { Action, GameState, Loc } from "@/game/state";
 import { cn } from "@/lib/utils";
 import { Bar, Sprite, Stars } from "./bits";
+import { startUnitDrag } from "./drag";
 
 const W = 84;
 const ROW_STEP = 64;
@@ -29,12 +30,38 @@ interface Props {
   dispatch: Dispatch<Action>;
   combat: CombatResult | null;
   frame: number;
+  highlightField: PokeType | null;
   onInspect: (defId: number, star: 1 | 2 | 3, loc: Loc | null) => void;
 }
 
-export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
+export function Board({ state, dispatch, combat, frame, onInspect, highlightField }: Props) {
   const [over, setOver] = useState<string | null>(null);
+  const plane = useRef<HTMLDivElement>(null);
   const planning = state.phase === "planning";
+
+  // Measure the projected tiles in screen space, not the unrotated board coordinates.
+  const dropTarget = (event: React.DragEvent): Loc | null => {
+    if (!planning) return null;
+    const unit = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-board-unit]") : null;
+    if (unit?.dataset.boardUnit) {
+      const [row, col] = unit.dataset.boardUnit.split(",").map(Number);
+      return { zone: "board", row, col };
+    }
+    let nearest: Loc | null = null;
+    let distance = 2.25;
+    plane.current?.querySelectorAll<HTMLElement>("[data-drop-cell]").forEach((cell) => {
+      const rect = cell.getBoundingClientRect();
+      const dx = (event.clientX - rect.left - rect.width / 2) / (rect.width / 2);
+      const dy = (event.clientY - rect.top - rect.height / 2) / (rect.height / 2);
+      const score = dx * dx + dy * dy;
+      if (score < distance && cell.dataset.dropCell) {
+        const [row, col] = cell.dataset.dropCell.split(",").map(Number);
+        nearest = { zone: "board", row, col };
+        distance = score;
+      }
+    });
+    return nearest;
+  };
 
   const cells = [];
   for (let r = 0; r < GRID_ROWS; r++) {
@@ -45,23 +72,14 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
       cells.push(
         <div
           key={key}
+          data-drop-cell={mine ? `${r - BOARD_ROWS},${c}` : undefined}
           className={cn(
             "hex absolute transition-colors",
             mine ? "bg-tile/70" : "bg-tile-enemy/60",
             over === key && "bg-accent/70",
+            over === key && "board-drop-target",
           )}
           style={{ ...p, width: W - 4, height: H }}
-          onDragOver={(e) => {
-            if (!mine || !planning) return;
-            e.preventDefault();
-            setOver(key);
-          }}
-          onDragLeave={() => setOver((o) => (o === key ? null : o))}
-          onDrop={(e) => {
-            setOver(null);
-            const from = readLoc(e);
-            if (from && mine) dispatch({ type: "MOVE", from, to: { zone: "board", row: r - BOARD_ROWS, col: c } });
-          }}
         />,
       );
     }
@@ -130,15 +148,37 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
   }
 
   return (
-    <div className="board-stage flex justify-center pt-4">
+    <div className="board-stage flex justify-center pt-4"
+      onDragOver={(e) => {
+        const to = dropTarget(e);
+        if (to?.zone === "board") {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+          setOver(`${to.row + BOARD_ROWS},${to.col}`);
+        } else setOver(null);
+      }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(null); }}
+      onDrop={(e) => {
+        e.preventDefault();
+        const to = dropTarget(e);
+        const from = readLoc(e);
+        setOver(null);
+        if (from && to) dispatch({ type: "MOVE", from, to });
+      }}
+      onDragEnd={() => setOver(null)}
+    >
       <div
+        ref={plane}
         className="board-plane"
         style={{ width: BOARD_COLS * W + W / 2, height: (GRID_ROWS - 1) * ROW_STEP + H }}
       >
         {cells}
         {shown.map((u) => {
           const p = pos(u.row, u.col);
-          const def = DEF_BY_ID.get(u.defId)!;
+          const def = DEF_BY_ID.get(u.defId);
+          if (!def) return null;
+          const highlighted = !u.enemy && Boolean(highlightField && def.types.includes(highlightField));
+          const lunge = lunges.get(u.uid);
           const size = 58 + u.star * 8;
           return (
             <div
@@ -146,15 +186,15 @@ export function Board({ state, dispatch, combat, frame, onInspect }: Props) {
               className={cn("unit-stand", !u.alive && "opacity-0 transition-opacity duration-500")}
               style={{
                 left: p.left, top: p.top, width: W - 4, height: H,
-                translate: lunges.has(u.uid) ? `${lunges.get(u.uid)!.x}px ${lunges.get(u.uid)!.y}px` : undefined,
+                translate: lunge ? `${lunge.x}px ${lunge.y}px` : undefined,
               }}
             >
               <div
-                className={cn("unit-upright absolute inset-x-0 bottom-1/3 flex cursor-pointer flex-col items-center", planning && "cursor-grab")}
+                data-board-unit={planning && !u.enemy ? `${u.row - BOARD_ROWS},${u.col}` : undefined}
+                data-highlighted={highlighted}
+                className={cn("owned-unit unit-upright absolute inset-x-0 bottom-1/3 flex cursor-pointer flex-col items-center", planning && "cursor-grab", highlighted && "field-unit-highlight")}
                 draggable={planning}
-                onDragStart={(e) =>
-                  e.dataTransfer.setData("text/plain", JSON.stringify({ zone: "board", row: u.row - BOARD_ROWS, col: u.col }))
-                }
+                onDragStart={(e) => startUnitDrag(e, { zone: "board", row: u.row - BOARD_ROWS, col: u.col })}
                 title={`${def.names[u.star - 1]} ★${u.star}`}
                 onClick={() => onInspect(u.defId, u.star as 1 | 2 | 3, combat ? null : { zone: "board", row: u.row - BOARD_ROWS, col: u.col })}
               >
