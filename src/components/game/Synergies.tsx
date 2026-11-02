@@ -1,0 +1,76 @@
+import { useState } from "react";
+import { Cog, Feather, Flame, Mountain, ShieldCheck, Skull, Trees, Waves } from "lucide-react";
+import { Portal } from "@radix-ui/react-hover-card";
+import { Button } from "@/components/ui/button";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { TYPE_LABEL, type PokeType } from "@/game/data";
+import { activeTiers, countTypes, SYNERGIES } from "@/game/rules";
+import type { GameState } from "@/game/state";
+import { cn } from "@/lib/utils";
+
+const FIELD_ICONS = {
+  roar: Flame, deep: Waves, jungle: Trees, wind: Feather,
+  nightmare: Skull, metal: Cog, virus: ShieldCheck, nature: Mountain,
+};
+const TIER_NAMES = ["Bronze", "Silver", "Gold"];
+
+function FieldRow({ field, count, tier }: { field: PokeType; count: number; tier: number }) {
+  const [open, setOpen] = useState(false);
+  const Icon = FIELD_ICONS[field];
+  return (
+    <HoverCard open={open} onOpenChange={setOpen} openDelay={120} closeDelay={100}>
+      <HoverCardTrigger asChild>
+        <Button
+          variant="ghost"
+          className="field-row h-auto min-h-12 w-full justify-start gap-3 px-1.5 py-2 whitespace-normal text-left hover:bg-secondary hover:text-foreground"
+          aria-label={`${TYPE_LABEL[field]}, ${TIER_NAMES[tier] ?? "inactive"}`}
+          onClick={() => setOpen((value) => !value)}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+        >
+          <span className="field-badge" data-field={field} data-tier={tier}>
+            <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />
+          </span>
+          <span className={cn("min-w-0 text-sm font-semibold", tier < 0 && "text-muted-foreground")}>{TYPE_LABEL[field]}</span>
+        </Button>
+      </HoverCardTrigger>
+      <Portal>
+        <HoverCardContent side="right" align="start" sideOffset={12} className="field-details w-80 max-w-[calc(100vw-24px)] p-3" data-tier={tier}>
+          <div className="mb-3 flex items-center gap-3 border-b border-border pb-3">
+            <span className="field-badge" data-field={field} data-tier={tier}><Icon className="size-5" aria-hidden="true" /></span>
+            <div>
+              <h4 className="text-sm font-semibold">{TYPE_LABEL[field]}</h4>
+              <p className="text-xs text-muted-foreground">{count} distinct Digimon · {TIER_NAMES[tier] ?? "Inactive"}</p>
+            </div>
+          </div>
+          <div className="space-y-1">
+            {SYNERGIES[field].map((bonus, index) => (
+              <div key={bonus.count} className="field-bonus flex gap-2 rounded-sm border border-transparent px-2 py-2 text-xs text-muted-foreground" data-tier={index} data-active={tier === index} aria-current={tier === index ? "true" : undefined}>
+                <span className="mt-0.5 shrink-0 font-bold">{bonus.count}</span>
+                <div><span className="mb-0.5 block text-[10px] font-semibold uppercase">{TIER_NAMES[index]}{tier === index && " · Active"}</span>{bonus.text}</div>
+              </div>
+            ))}
+          </div>
+        </HoverCardContent>
+      </Portal>
+    </HoverCard>
+  );
+}
+
+export function Synergies({ state }: { state: GameState }) {
+  const ids = state.board.map((unit) => unit.defId);
+  const counts = countTypes(ids);
+  const tiers = activeTiers(ids);
+  const fields = (Object.keys(SYNERGIES) as PokeType[])
+    .filter((field) => counts[field] > 0)
+    .sort((a, b) => tiers[b] - tiers[a] || counts[b] - counts[a]);
+  return (
+    <aside className="panel p-3">
+      <h3 className="mb-3 font-display text-sm text-accent">Fields</h3>
+      {fields.length === 0 && <p className="text-xs text-muted-foreground">No fields active</p>}
+      <div className="space-y-1">
+        {fields.map((field) => <FieldRow key={field} field={field} count={counts[field]} tier={tiers[field]} />)}
+      </div>
+    </aside>
+  );
+}
