@@ -1,52 +1,15 @@
 import { useRef, useState, type Dispatch } from "react";
 import { Lock, LockOpen, RefreshCw, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DEF_BY_ID, TYPE_LABEL, type PokeType } from "@/game/data";
+import { DEF_BY_ID } from "@/game/data";
 import {
-  activeTiers, countTypes, REROLL_COST, sellValue, SYNERGIES, XP_COST, XP_TO_NEXT, cost,
+  REROLL_COST, sellValue, XP_COST, XP_TO_NEXT, cost,
 } from "@/game/rules";
 import type { Action, GameState, Loc } from "@/game/state";
 import { cn } from "@/lib/utils";
 import { readLoc } from "./Board";
-import { Sprite, Stars, TIER_BG, TIER_BORDER, TYPE_BG, TypeBadge } from "./bits";
-
-export function Synergies({ state }: { state: GameState }) {
-  const ids = state.board.map((b) => b.defId);
-  const counts = countTypes(ids);
-  const tiers = activeTiers(ids);
-  const list = (Object.keys(SYNERGIES) as PokeType[])
-    .filter((t) => counts[t] > 0)
-    .sort((a, b) => tiers[b] - tiers[a] || counts[b] - counts[a]);
-  return (
-    <div className="panel space-y-2 p-3">
-      <h3 className="font-display text-sm text-accent">Fields</h3>
-      {list.length === 0 && <p className="text-xs text-muted-foreground">Place Digimon on the board to activate field bonuses.</p>}
-      {list.map((t) => {
-        const active = tiers[t] >= 0;
-        return (
-          <div key={t} className={cn("rounded-md border p-2", active ? "border-accent/60 bg-secondary" : "border-border opacity-70")}>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className={cn("hex grid h-6 w-6 place-items-center text-[10px] font-bold text-accent-foreground", active ? TYPE_BG[t] : "bg-muted")}>
-                  {counts[t]}
-                </span>
-                <span className="text-sm font-semibold">{TYPE_LABEL[t]}</span>
-              </div>
-              <span className="text-xs text-muted-foreground">
-                {SYNERGIES[t].map((s) => s.count).join(" / ")}
-              </span>
-            </div>
-            {SYNERGIES[t].map((s, i) => (
-              <p key={i} className={cn("mt-1 text-[11px]", tiers[t] === i ? "text-foreground" : "text-muted-foreground")}>
-                ({s.count}) {s.text}
-              </p>
-            ))}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+import { Sprite, Stars, TIER_BG, TIER_BORDER, TypeBadge } from "./bits";
+export { Synergies } from "./Synergies";
 
 export function Opponents({ state }: { state: GameState }) {
   return (

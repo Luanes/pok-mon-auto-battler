@@ -75,6 +75,9 @@
   --input: oklch(0.42 0.07 230);
   --ring: oklch(0.82 0.14 200);
   --gold: oklch(0.86 0.16 88);
+  --synergy-bronze: oklch(0.7 0.11 58);
+  --synergy-silver: oklch(0.83 0.025 235);
+  --synergy-gold: var(--gold);
   --hp: oklch(0.78 0.2 145);
   --hp-enemy: oklch(0.65 0.22 25);
   --mana: oklch(0.78 0.14 210);
@@ -178,6 +181,31 @@
   color: color-mix(in oklab, var(--accent) 55%, transparent);
 }
 .hex { box-shadow: inset 0 0 12px var(--accent); }
+
+/* ---------- Field badges ---------- */
+[data-tier="0"] { --synergy-rank: var(--synergy-bronze); }
+[data-tier="1"] { --synergy-rank: var(--synergy-silver); }
+[data-tier="2"] { --synergy-rank: var(--synergy-gold); }
+.field-badge {
+  display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px;
+  border: 2px solid var(--synergy-rank, var(--border)); border-radius: 6px;
+  color: var(--field-color, var(--accent)); background: var(--background);
+  box-shadow: inset 0 0 10px color-mix(in oklab, var(--field-color, var(--accent)) 15%, transparent);
+}
+.field-badge[data-tier="-1"] { color: var(--muted-foreground); box-shadow: none; }
+[data-field="roar"] { --field-color: var(--type-roar); }
+[data-field="deep"] { --field-color: var(--type-deep); }
+[data-field="jungle"] { --field-color: var(--type-jungle); }
+[data-field="wind"] { --field-color: var(--type-wind); }
+[data-field="nightmare"] { --field-color: var(--type-nightmare); }
+[data-field="metal"] { --field-color: var(--type-metal); }
+[data-field="virus"] { --field-color: var(--type-virus); }
+[data-field="nature"] { --field-color: var(--type-nature); }
+.field-bonus[data-active="true"] {
+  border-color: var(--synergy-rank); color: var(--foreground);
+  background: color-mix(in oklab, var(--synergy-rank) 12%, var(--popover));
+}
+.field-bonus[data-active="true"] > span, .field-bonus[data-active="true"] div > span { color: var(--synergy-rank); }
 
 /* ---------- Special move FX ---------- */
 .fx-fire { --fx: var(--fx-fire); } .fx-ice { --fx: var(--fx-ice); } .fx-thunder { --fx: var(--fx-thunder); }

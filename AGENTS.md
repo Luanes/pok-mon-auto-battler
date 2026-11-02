@@ -13,3 +13,4 @@
 - Game rules live in `src/game/` as pure, seeded-deterministic modules (rules, combat, state reducer); UI in `src/components/game/` only dispatches actions. Why: online play will replay identical fights from a shared seed.
 - Never use Math.random in game logic; use `makeRng(seed)`. Why: determinism across clients.
 - Merges enqueue ordered digivolution events in the reducer; the UI acknowledges each event after its presentation. Why: chained upgrades must show every evolution without delaying or changing game rules.
+- Field presentation lives in a dedicated Synergies component and reads existing rule tiers without changing them; portaled details escape the clipped game panels.
