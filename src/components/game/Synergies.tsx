@@ -17,13 +17,15 @@ const TIER_NAMES = ["Bronze", "Silver", "Gold"];
 function FieldRow({ field, count, tier }: { field: PokeType; count: number; tier: number }) {
   const [open, setOpen] = useState(false);
   const Icon = FIELD_ICONS[field];
+  const bonuses = SYNERGIES[field];
+  const nextThreshold = bonuses[tier + 1]?.count ?? bonuses[bonuses.length - 1]?.count ?? count;
   return (
     <HoverCard open={open} onOpenChange={setOpen} openDelay={120} closeDelay={100}>
       <HoverCardTrigger asChild>
         <Button
           variant="ghost"
-          className="field-row h-auto min-h-12 w-full justify-start gap-3 px-1.5 py-2 whitespace-normal text-left hover:bg-secondary hover:text-foreground"
-          aria-label={`${TYPE_LABEL[field]}, ${TIER_NAMES[tier] ?? "inactive"}`}
+          className="field-row h-auto min-h-12 w-full justify-start gap-2 px-1.5 py-2 whitespace-normal text-left hover:bg-secondary hover:text-foreground"
+          aria-label={`${TYPE_LABEL[field]}, ${count}/${nextThreshold}, ${TIER_NAMES[tier] ?? "inactive"}`}
           onClick={() => setOpen((value) => !value)}
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
@@ -31,7 +33,8 @@ function FieldRow({ field, count, tier }: { field: PokeType; count: number; tier
           <span className="field-badge" data-field={field} data-tier={tier}>
             <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />
           </span>
-          <span className={cn("min-w-0 text-sm font-semibold", tier < 0 && "text-muted-foreground")}>{TYPE_LABEL[field]}</span>
+          <span className={cn("min-w-0 flex-1 text-sm font-semibold", tier < 0 && "text-muted-foreground")}>{TYPE_LABEL[field]}</span>
+          <span className="shrink-0 text-xs tabular-nums text-muted-foreground" aria-hidden="true"><span className={cn("font-semibold", tier >= 0 && "text-foreground")}>{count}</span>/{nextThreshold}</span>
         </Button>
       </HoverCardTrigger>
       <Portal>
