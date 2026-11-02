@@ -14,7 +14,7 @@ const FIELD_ICONS = {
 };
 const TIER_NAMES = ["Bronze", "Silver", "Gold"];
 
-function FieldRow({ field, count, tier }: { field: PokeType; count: number; tier: number }) {
+function FieldRow({ field, count, tier, onHighlight }: { field: PokeType; count: number; tier: number; onHighlight: (field: PokeType | null) => void }) {
   const [open, setOpen] = useState(false);
   const Icon = FIELD_ICONS[field];
   const bonuses = SYNERGIES[field];
@@ -27,8 +27,10 @@ function FieldRow({ field, count, tier }: { field: PokeType; count: number; tier
           className="field-row h-auto min-h-12 w-full justify-start gap-2 px-1.5 py-2 whitespace-normal text-left hover:bg-secondary hover:text-foreground"
           aria-label={`${TYPE_LABEL[field]}, ${count}/${nextThreshold}, ${TIER_NAMES[tier] ?? "inactive"}`}
           onClick={() => setOpen((value) => !value)}
-          onFocus={() => setOpen(true)}
-          onBlur={() => setOpen(false)}
+          onPointerEnter={() => onHighlight(field)}
+          onPointerLeave={() => onHighlight(null)}
+          onFocus={() => { setOpen(true); onHighlight(field); }}
+          onBlur={() => { setOpen(false); onHighlight(null); }}
         >
           <span className="field-badge" data-field={field} data-tier={tier}>
             <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />
@@ -60,7 +62,7 @@ function FieldRow({ field, count, tier }: { field: PokeType; count: number; tier
   );
 }
 
-export function Synergies({ state }: { state: GameState }) {
+export function Synergies({ state, onHighlight }: { state: GameState; onHighlight: (field: PokeType | null) => void }) {
   const ids = state.board.map((unit) => unit.defId);
   const counts = countTypes(ids);
   const tiers = activeTiers(ids);
@@ -72,7 +74,7 @@ export function Synergies({ state }: { state: GameState }) {
       <h3 className="mb-3 font-display text-sm text-accent">Fields</h3>
       {fields.length === 0 && <p className="text-xs text-muted-foreground">No fields active</p>}
       <div className="space-y-1">
-        {fields.map((field) => <FieldRow key={field} field={field} count={counts[field]} tier={tiers[field]} />)}
+        {fields.map((field) => <FieldRow key={field} field={field} count={counts[field]} tier={tiers[field]} onHighlight={onHighlight} />)}
       </div>
     </aside>
   );

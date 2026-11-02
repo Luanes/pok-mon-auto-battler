@@ -1,7 +1,7 @@
 import { useRef, useState, type Dispatch } from "react";
 import { Lock, LockOpen, RefreshCw, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DEF_BY_ID } from "@/game/data";
+import { DEF_BY_ID, type PokeType } from "@/game/data";
 import {
   REROLL_COST, sellValue, XP_COST, XP_TO_NEXT, cost,
 } from "@/game/rules";
@@ -9,6 +9,7 @@ import type { Action, GameState, Loc } from "@/game/state";
 import { cn } from "@/lib/utils";
 import { readLoc } from "./Board";
 import { Sprite, Stars, TIER_BG, TIER_BORDER, TypeBadge } from "./bits";
+import { startUnitDrag } from "./drag";
 export { Synergies } from "./Synergies";
 
 export function Opponents({ state }: { state: GameState }) {
@@ -41,20 +42,23 @@ function Row({ name, hp, highlight, fighting }: { name: string; hp: number; high
   );
 }
 
-export function Bench({ state, dispatch, onInspect }: { state: GameState; dispatch: Dispatch<Action>; onInspect: (defId: number, star: 1 | 2 | 3, loc: Loc) => void }) {
+export function Bench({ state, dispatch, onInspect, highlightField }: { state: GameState; dispatch: Dispatch<Action>; onInspect: (defId: number, star: 1 | 2 | 3, loc: Loc) => void; highlightField: PokeType | null }) {
   const [over, setOver] = useState<number | null>(null);
   return (
     <div className="flex justify-center gap-1.5">
       {state.bench.map((u, i) => (
         <div
           key={i}
+          data-bench-slot={i}
           className={cn("grid h-20 w-20 place-items-center rounded-lg border bg-secondary/70", over === i && "drop-ok")}
           onDragOver={(e) => {
             e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
             setOver(i);
           }}
-          onDragLeave={() => setOver(null)}
+          onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(null); }}
           onDrop={(e) => {
+            e.preventDefault();
             setOver(null);
             const from = readLoc(e);
             if (from) dispatch({ type: "MOVE", from, to: { zone: "bench", i } });
@@ -63,9 +67,11 @@ export function Bench({ state, dispatch, onInspect }: { state: GameState; dispat
           {u && (
             <div
               draggable
-              onDragStart={(e) => e.dataTransfer.setData("text/plain", JSON.stringify({ zone: "bench", i }))}
+              onDragStart={(e) => startUnitDrag(e, { zone: "bench", i })}
+              onDragEnd={() => setOver(null)}
               onClick={() => onInspect(u.defId, u.star, { zone: "bench", i })}
-              className="flex cursor-grab flex-col items-center"
+              className={cn("owned-unit flex cursor-grab flex-col items-center", highlightField && DEF_BY_ID.get(u.defId)?.types.includes(highlightField) && "field-unit-highlight")}
+              data-highlighted={Boolean(highlightField && DEF_BY_ID.get(u.defId)?.types.includes(highlightField))}
               title={`${DEF_BY_ID.get(u.defId)?.names[u.star - 1]} ★${u.star}`}
             >
               <Stars n={u.star} />
