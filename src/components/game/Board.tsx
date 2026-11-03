@@ -43,8 +43,8 @@ export function Board({ state, dispatch, combat, frame, onInspect, highlightFiel
   const dropTarget = (event: React.DragEvent): Loc | null => {
     if (!planning) return null;
     const unit = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-board-unit]") : null;
-    if (unit?.dataset.boardUnit) {
-      const [row, col] = unit.dataset.boardUnit.split(",").map(Number);
+    if (unit?.dataset["boardUnit"]) {
+      const [row, col] = unit.dataset["boardUnit"].split(",").map(Number);
       return { zone: "board", row, col };
     }
     let nearest: Loc | null = null;
@@ -54,8 +54,8 @@ export function Board({ state, dispatch, combat, frame, onInspect, highlightFiel
       const dx = (event.clientX - rect.left - rect.width / 2) / (rect.width / 2);
       const dy = (event.clientY - rect.top - rect.height / 2) / (rect.height / 2);
       const score = dx * dx + dy * dy;
-      if (score < distance && cell.dataset.dropCell) {
-        const [row, col] = cell.dataset.dropCell.split(",").map(Number);
+      if (score < distance && cell.dataset["dropCell"]) {
+        const [row, col] = cell.dataset["dropCell"].split(",").map(Number);
         nearest = { zone: "board", row, col };
         distance = score;
       }
