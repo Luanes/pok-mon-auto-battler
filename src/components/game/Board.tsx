@@ -17,9 +17,19 @@ function pos(row: number, col: number) {
   return { left: col * W + (row % 2 ? W / 2 : 0), top: row * ROW_STEP };
 }
 
+export function readShop(e: React.DragEvent): number | null {
+  try {
+    const v = JSON.parse(e.dataTransfer.getData("text/plain"));
+    return typeof v?.shop === "number" ? v.shop : null;
+  } catch {
+    return null;
+  }
+}
+
 export function readLoc(e: React.DragEvent): Loc | null {
   try {
-    return JSON.parse(e.dataTransfer.getData("text/plain")) as Loc;
+    const v = JSON.parse(e.dataTransfer.getData("text/plain"));
+    return v && "zone" in v ? (v as Loc) : null;
   } catch {
     return null;
   }
@@ -163,7 +173,9 @@ export function Board({ state, dispatch, combat, frame, onInspect, highlightFiel
         const to = dropTarget(e);
         const from = readLoc(e);
         setOver(null);
-        if (from && to) dispatch({ type: "MOVE", from, to });
+        const shopIndex = readShop(e);
+        if (shopIndex != null && to) dispatch({ type: "BUY", index: shopIndex, to });
+        else if (from && to) dispatch({ type: "MOVE", from, to });
       }}
       onDragEnd={() => setOver(null)}
     >

@@ -6,11 +6,19 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { DEF_BY_ID } from "@/game/data";
 import type { Digivolution as DigivolutionEvent } from "@/game/state";
 import { Sprite, Stars } from "./bits";
+import braveHeart from "@/assets/brave-heart.mp3.asset.json";
 
 export function Digivolution({ evolution, onComplete }: {
   evolution: DigivolutionEvent;
   onComplete: (id: string) => void;
 }) {
+  useEffect(() => {
+    const audio = new Audio(braveHeart.url);
+    audio.volume = 0.6;
+    audio.play().catch(() => {});
+    return () => { audio.pause(); };
+  }, [evolution.id]);
+
   useEffect(() => {
     const timer = window.setTimeout(() => onComplete(evolution.id), 3200);
     return () => window.clearTimeout(timer);

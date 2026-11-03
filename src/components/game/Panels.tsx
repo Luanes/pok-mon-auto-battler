@@ -1,13 +1,13 @@
 import { useRef, useState, type Dispatch } from "react";
-import { Lock, LockOpen, RefreshCw, TrendingUp } from "lucide-react";
+import { BowArrow, Cross, Lock, LockOpen, RefreshCw, Shield, Sword, TrendingUp, Wand2, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DEF_BY_ID, type PokeType } from "@/game/data";
+import { DEF_BY_ID, roleOf, type PokeType, type Role } from "@/game/data";
 import {
   REROLL_COST, sellValue, XP_COST, XP_TO_NEXT, cost,
 } from "@/game/rules";
 import type { Action, GameState, Loc } from "@/game/state";
 import { cn } from "@/lib/utils";
-import { readLoc } from "./Board";
+import { readLoc, readShop } from "./Board";
 import { Sprite, Stars, TIER_BG, TIER_BORDER, TypeBadge } from "./bits";
 import { startUnitDrag } from "./drag";
 export { Synergies } from "./Synergies";
@@ -60,6 +60,8 @@ export function Bench({ state, dispatch, onInspect, highlightField }: { state: G
           onDrop={(e) => {
             e.preventDefault();
             setOver(null);
+            const shopIndex = readShop(e);
+            if (shopIndex != null) { dispatch({ type: "BUY", index: shopIndex, to: { zone: "bench", i } }); return; }
             const from = readLoc(e);
             if (from) dispatch({ type: "MOVE", from, to: { zone: "bench", i } });
           }}
@@ -84,8 +86,17 @@ export function Bench({ state, dispatch, onInspect, highlightField }: { state: G
   );
 }
 
-export function Shop({ state, dispatch }: { state: GameState; dispatch: Dispatch<Action> }) {
+const ROLE_ICON: Record<Role, { icon: LucideIcon; label: string }> = {
+  tank: { icon: Shield, label: "Tank" },
+  fighter: { icon: Sword, label: "Fighter" },
+  caster: { icon: Wand2, label: "Caster" },
+  ranged: { icon: BowArrow, label: "Ranged" },
+  support: { icon: Cross, label: "Support" },
+};
+
+export function Shop({ state, dispatch, highlightField }: { state: GameState; dispatch: Dispatch<Action>; highlightField: PokeType | null }) {
   const [sellHover, setSellHover] = useState<number | null>(null);
+  const fromShop = useRef(false);
   const depth = useRef(0);
   const need = XP_TO_NEXT[state.level];
   return (
@@ -94,7 +105,7 @@ export function Shop({ state, dispatch }: { state: GameState; dispatch: Dispatch
       onDragEnter={(e) => {
         e.preventDefault();
         depth.current++;
-        setSellHover(1);
+        if (!fromShop.current) setSellHover(1);
       }}
       onDragOver={(e) => {
         e.preventDefault();
@@ -135,24 +146,39 @@ export function Shop({ state, dispatch }: { state: GameState; dispatch: Dispatch
           const def = DEF_BY_ID.get(id)!;
           const c = cost(id);
           const afford = state.gold >= c;
+          const role = ROLE_ICON[roleOf(def)];
+          const RoleIcon = role.icon;
+          const lit = Boolean(highlightField && def.types.includes(highlightField));
           return (
             <button
               key={i}
+              draggable={afford}
+              data-highlighted={lit}
+              onDragStart={(e) => {
+                fromShop.current = true;
+                e.dataTransfer.setData("text/plain", JSON.stringify({ shop: i }));
+                e.dataTransfer.effectAllowed = "move";
+                const img = e.currentTarget.querySelector("img");
+                if (img) e.dataTransfer.setDragImage(img, img.width / 2, img.height / 2);
+              }}
+              onDragEnd={() => { fromShop.current = false; depth.current = 0; setSellHover(null); }}
               onClick={() => dispatch({ type: "BUY", index: i })}
               disabled={!afford}
               className={cn(
                 "group relative flex flex-col items-center overflow-hidden rounded-lg border-2 bg-secondary p-1.5 text-left transition hover:-translate-y-0.5 disabled:opacity-40",
                 TIER_BORDER[c],
+                lit && "field-unit-highlight",
               )}
             >
+              <span className="absolute left-1 top-1 grid h-6 w-6 place-items-center rounded-md bg-background/70 text-accent" title={role.label} aria-label={role.label}>
+                <RoleIcon className="h-3.5 w-3.5" />
+              </span>
+              <span className={cn("absolute right-1 top-1 rounded px-1.5 py-0.5 font-display text-sm leading-none text-accent-foreground", TIER_BG[c])}>{c}g</span>
               <Sprite id={id} size={56} className="transition group-hover:scale-110" />
-              <div className="mt-1 flex w-full items-center justify-between gap-1">
-                <span className="truncate text-xs font-semibold">{def.name}</span>
-                <span className={cn("rounded px-1 text-[10px] font-bold text-accent-foreground", TIER_BG[c])}>{c}g</span>
-              </div>
-              <div className="mt-1 flex w-full flex-wrap gap-0.5">
+              <span className="mt-1 w-full truncate text-center text-xs font-semibold">{def.name}</span>
+              <div className="mt-1 flex w-full flex-nowrap justify-center gap-0.5 overflow-hidden">
                 {def.types.map((t) => (
-                  <TypeBadge key={t} t={t} />
+                  <TypeBadge key={t} t={t} className="shop-field-chip" />
                 ))}
               </div>
             </button>
