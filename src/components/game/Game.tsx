@@ -120,7 +120,7 @@ export function Game() {
           }
         />
       )}
-      <Shop state={state} dispatch={dispatch} />
+      <Shop state={state} dispatch={dispatch} highlightField={highlightField} />
       {evolution && <Digivolution key={evolution.id} evolution={evolution} onComplete={completeEvolution} />}
     </main>
   );
