@@ -146,7 +146,7 @@ export function mergeUnits(s: GameState): GameState {
 export type Action =
   | { type: "NEW_GAME"; seed: number }
   | { type: "DIGIVOLUTION_DONE"; id: string }
-  | { type: "BUY"; index: number }
+  | { type: "BUY"; index: number; to?: Loc }
   | { type: "REROLL" }
   | { type: "BUY_XP" }
   | { type: "TOGGLE_LOCK" }
@@ -206,6 +206,14 @@ export function reducer(s: GameState, a: Action): GameState {
         next = { ...next, bench: compactBench(next.bench) };
       } else {
         next = mergeUnits(putAt(next, { zone: "bench", i: slot }, unit));
+      }
+      // Dropped from the shop onto a specific empty spot: move it there if it still exists unmerged.
+      if (a.to && !getAt(next, a.to)) {
+        const at = next.bench.findIndex((b) => b?.uid === unit.uid);
+        if (at !== -1) {
+          const moved = reducer(next, { type: "MOVE", from: { zone: "bench", i: at }, to: a.to });
+          next = moved.log && moved.log !== next.log ? { ...next, log: moved.log } : moved;
+        }
       }
       return next;
     }

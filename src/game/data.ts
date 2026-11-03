@@ -112,6 +112,15 @@ export function abilityOf(def: PokemonDef): Ability {
   return "strike";
 }
 
+export type Role = "tank" | "fighter" | "caster" | "ranged" | "support";
+export function roleOf(def: PokemonDef): Role {
+  const ab = abilityOf(def);
+  if (ab === "shield") return "tank";
+  if (ab === "heal") return "support";
+  if (RANGED.includes(def.types[0])) return ab === "blast" ? "caster" : "ranged";
+  return ab === "blast" ? "caster" : "fighter";
+}
+
 export function baseStats(def: PokemonDef, star: number) {
   const mult = star === 1 ? 1 : star === 2 ? 1.8 : 3.24;
   const ranged = RANGED.includes(def.types[0]);
