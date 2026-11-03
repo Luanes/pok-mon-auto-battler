@@ -1,5 +1,5 @@
 import { useRef, useState, type Dispatch } from "react";
-import { Bow, Cross, Lock, LockOpen, RefreshCw, Shield, Sword, TrendingUp, Wand2, type LucideIcon } from "lucide-react";
+import { BowArrow, Cross, Lock, LockOpen, RefreshCw, Shield, Sword, TrendingUp, Wand2, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DEF_BY_ID, roleOf, type PokeType, type Role } from "@/game/data";
 import {
@@ -90,7 +90,7 @@ const ROLE_ICON: Record<Role, { icon: LucideIcon; label: string }> = {
   tank: { icon: Shield, label: "Tank" },
   fighter: { icon: Sword, label: "Fighter" },
   caster: { icon: Wand2, label: "Caster" },
-  ranged: { icon: Bow, label: "Ranged" },
+  ranged: { icon: BowArrow, label: "Ranged" },
   support: { icon: Cross, label: "Support" },
 };
 
