@@ -3,6 +3,7 @@ import type { Loc } from "@/game/state";
 
 /** Use only the GIF pixels, never the browser's snapshot of the tilted panel. */
 export function startUnitDrag(event: DragEvent<HTMLElement>, loc: Loc) {
+  document.querySelectorAll(".unit-drag-preview").forEach((preview) => preview.remove());
   event.dataTransfer.setData("text/plain", JSON.stringify(loc));
   event.dataTransfer.effectAllowed = "move";
   const image = event.currentTarget.querySelector("img");
@@ -21,5 +22,11 @@ export function startUnitDrag(event: DragEvent<HTMLElement>, loc: Loc) {
   canvas.className = "unit-drag-preview";
   document.body.appendChild(canvas);
   event.dataTransfer.setDragImage(canvas, size / 2, size / 2);
-  document.addEventListener("dragend", () => canvas.remove(), { once: true });
+  const cleanup = () => {
+    canvas.remove();
+    document.removeEventListener("dragend", cleanup, true);
+    document.removeEventListener("drop", cleanup, true);
+  };
+  document.addEventListener("dragend", cleanup, true);
+  document.addEventListener("drop", cleanup, true);
 }
