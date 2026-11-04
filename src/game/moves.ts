@@ -60,8 +60,8 @@ export const PATTERN_LABEL: Record<SkillPattern, string> = {
 export function moveOf(defId: number, star = 1): Move {
   const m = M[defId];
   const stage = Math.min(3, Math.max(1, star));
-  const pattern = (Object.keys(PATTERNS) as SkillPattern[]).find(k => PATTERNS[k].includes(defId)) ?? "single";
-  const fx = m?.[1] ?? "beam";
+  const pattern = FORM_PATTERNS[defId]?.[stage - 1] ?? (Object.keys(PATTERNS) as SkillPattern[]).find(k => PATTERNS[k].includes(defId)) ?? "single";
+  const fx = FORM_FX[defId]?.[stage - 1] ?? m?.[1] ?? "beam";
   const projectile = defId === 27 ? (stage === 1 ? "fish" : "missile") : [4, 12, 37].includes(defId) ? "bubble" : defId === 53 ? "star" : defId === 60 && stage === 3 ? "card" : PROJECTILES[fx];
   return {
     name: FORM_MOVES[defId]?.[stage - 1] ?? m?.[0] ?? "Digi Strike", fx, pattern, projectile,
@@ -87,6 +87,82 @@ const FORM_MOVES: Record<number, [string, string, string]> = {
   60: ["Hell's Hand", "Shadow Scythe", "Trump Sword"],
   64: ["Twin Beam", "Plug Bomb", "Black Rain"],
   65: ["Desperado Blaster", "Mega Death", "Positron Laser"],
+  5: ["Corona Spark", "Corona Knuckle", "Flame Dive"],
+  6: ["Puppy Rush", "Double Backhand", "Spiral Blow"],
+  8: ["Bubble Blow", "V-mon Head", "V-Breath Arrow"],
+  9: ["Sticky Net", "Sticky Thread", "Spiking Strike"],
+  11: ["Metal Drop", "Metal Cannon", "Power Metal"],
+  12: ["Moon Bubbles", "Tear Shot", "Moon Night Bomb"],
+  13: ["Heart Bubbles", "Puppy Howling", "Cat Punch"],
+  14: ["Bubble Blow", "Blazing Ice", "Destroy Voice"],
+  15: ["Spiral Twister", "Meteor Wing", "Shadow Wing"],
+  17: ["Feather Slash", "Blast Rings", "Static Force"],
+  18: ["Rolling Guard", "Tail Hammer", "Justice Beam"],
+  20: ["Nectar Mist", "Sunshine Beam", "Lila Shower"],
+  21: ["Rain of Pollen", "Poison Ivy", "Spiral Flower"],
+  22: ["Rock Fist", "Iceball Bomb", "Cosmic Stone"],
+  23: ["Poison Thread", "Twin Sickles", "Golden Fist"],
+  24: ["Super Shocker", "Electro Shocker", "Horn Buster"],
+  25: ["Electric Thread", "Scissor Claw", "Double Scissor Claw"],
+  26: ["Inferno Tornado", "Petra Fire", "Sonic Destroyer"],
+  28: ["Crazy Giggle", "Data Crusher", "Hell's Grenade"],
+  29: ["Bada Boom", "Nightmare Shocker", "Crazy Sonic"],
+  30: ["Darkness Gear", "Destruction Grenade", "Spiral Sword"],
+  31: ["Slide Blizzard", "Pulse Blast", "Tidal Wave"],
+  32: ["Poison Powder", "Branch Drain", "Cherry Bomb"],
+  33: ["Black Pearl", "Hydro Pressure", "Aqua Blaster"],
+  34: ["Demon Darts", "Crimson Claw", "Desolation Claw"],
+  35: ["Scissor Claw", "Twin Neptune", "Poison Pierce"],
+  36: ["Paraffin Shot", "Flame Tail", "Volcanic Voice"],
+  37: ["Bubble Hiccup", "Symphony Crusher", "Musical Fist"],
+  38: ["Snow Ball", "Subzero Ice Punch", "Animal Nail"],
+  39: ["Nume-Sludge", "Breath of Decay", "Junk Chunk"],
+  40: ["Crack Bite", "Spinning Needle", "Genocide Attack"],
+  41: ["Spiral Edge", "Deadly Shade", "Dark Deluge"],
+  42: ["Mega Dash Impact", "Jewel of Fire", "Mystic Break"],
+  43: ["Sludge Toss", "Love Serenade", "Dark Network"],
+  44: ["Smiley Bomb", "Smiley Bomb", "Energy Bomb"],
+  45: ["Pummel Whack", "Nightmare Syndrome", "Golden Flame"],
+  46: ["Nightmare Syndrome", "Tusk Crusher", "Spiral Bone"],
+  47: ["Fist of the Beast King", "Cyclone Kick", "Twin Fang"],
+  48: ["Gold Hammer", "Moon Fang", "Mega Water Jet"],
+  49: ["Octopus Trap", "Forbidden Trident", "King's Bite"],
+  50: ["Matter Flinger", "Abduction Beam", "Brain Rupture"],
+  51: ["Holy Shot", "Fairy Tail", "Hung On Death"],
+  52: ["Bubble Shower", "Brachio Bubble", "Sorrow Blue"],
+  53: ["Meteor Squall", "Super Meteor Squall", "Eden's Javelin"],
+  54: ["Fire Breath", "Tri-Horn Attack", "Dino Cannon"],
+  55: ["Thunder Knuckle", "Deadly Bomb", "Needle Squall"],
+  58: ["Solar Ray", "Deva Blade", "Hunting Knife"],
+  59: ["Frozen Claw", "Darkness Wave", "Phantom Pain"],
+  61: ["Justice Bullet", "Time Destroyer", "Bullet Hammer"],
+  62: ["Poison Thread", "Spider Thread", "Electric Bind"],
+  63: ["Thunder Cloud", "Snake Bandage", "Necro Mist"],
+};
+
+const FORM_PATTERNS: Record<number, [SkillPattern, SkillPattern, SkillPattern]> = {
+  1: ['burst','cone','cone'], 3: ['heal','poison','volley'], 4: ['nova','burst','line'],
+  8: ['burst','single','line'], 9: ['freeze','freeze','single'], 13: ['heal','freeze','single'],
+  18: ['shield','single','line'], 20: ['heal','line','heal'], 22: ['single','burst','burst'],
+  23: ['poison','single','single'], 25: ['freeze','single','single'], 28: ['drain','freeze','burst'],
+  30: ['volley','burst','line'], 32: ['poison','drain','burst'], 34: ['volley','drain','cone'],
+  35: ['single','single','poison'], 38: ['freeze','freeze','single'], 40: ['single','volley','volley'],
+  43: ['poison','nova','chain'], 45: ['single','freeze','cone'], 46: ['freeze','single','volley'],
+  48: ['shield','line','line'], 53: ['burst','burst','line'], 54: ['cone','single','line'],
+  55: ['chain','burst','volley'], 57: ['cone','burst','line'], 58: ['line','single','single'],
+  59: ['freeze','cone','drain'], 60: ['drain','single','volley'], 61: ['volley','freeze','single'],
+  63: ['chain','freeze','poison'], 64: ['line','burst','burst'], 65: ['volley','burst','line'],
+};
+const FORM_FX: Record<number, [Fx,Fx,Fx]> = {
+  4: ['holy','wind','holy'], 13: ['holy','holy','steel'], 16: ['beam','fire','holy'],
+  19: ['thunder','ice','thunder'], 22: ['steel','ice','steel'], 25: ['thunder','steel','steel'],
+  26: ['fire','fire','thunder'], 27: ['water','steel','thunder'], 30: ['dark','steel','steel'],
+  31: ['ice','water','water'], 32: ['poison','leaf','leaf'], 34: ['dark','dark','beam'],
+  35: ['steel','water','poison'], 38: ['ice','ice','steel'], 40: ['steel','wind','fire'],
+  42: ['wind','thunder','holy'], 45: ['dark','dark','fire'], 46: ['dark','steel','steel'],
+  48: ['water','steel','water'], 54: ['fire','steel','steel'], 55: ['thunder','steel','steel'],
+  58: ['holy','steel','steel'], 59: ['ice','dark','poison'], 61: ['steel','holy','steel'],
+  62: ['poison','poison','thunder'], 63: ['thunder','dark','poison'],
 };
 
 export function skillDescription(move: Move, power: number): string {
