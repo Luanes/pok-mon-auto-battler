@@ -1,7 +1,7 @@
 import { useRef, useState, type Dispatch } from "react";
-import { BowArrow, Cross, Lock, LockOpen, RefreshCw, Shield, Sword, TrendingUp, Wand2, type LucideIcon } from "lucide-react";
+import { Lock, LockOpen, RefreshCw, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DEF_BY_ID, roleOf, type PokeType, type Role } from "@/game/data";
+import { DEF_BY_ID, type PokeType } from "@/game/data";
 import {
   REROLL_COST, sellValue, XP_COST, XP_TO_NEXT, cost,
 } from "@/game/rules";
@@ -86,14 +86,6 @@ export function Bench({ state, dispatch, onInspect, highlightField }: { state: G
   );
 }
 
-const ROLE_ICON: Record<Role, { icon: LucideIcon; label: string }> = {
-  tank: { icon: Shield, label: "Tank" },
-  fighter: { icon: Sword, label: "Fighter" },
-  caster: { icon: Wand2, label: "Caster" },
-  ranged: { icon: BowArrow, label: "Ranged" },
-  support: { icon: Cross, label: "Support" },
-};
-
 export function Shop({ state, dispatch, highlightField }: { state: GameState; dispatch: Dispatch<Action>; highlightField: PokeType | null }) {
   const [sellHover, setSellHover] = useState<number | null>(null);
   const fromShop = useRef(false);
@@ -146,8 +138,6 @@ export function Shop({ state, dispatch, highlightField }: { state: GameState; di
           const def = DEF_BY_ID.get(id)!;
           const c = cost(id);
           const afford = state.gold >= c;
-          const role = ROLE_ICON[roleOf(def)];
-          const RoleIcon = role.icon;
           const lit = Boolean(highlightField && def.types.includes(highlightField));
           return (
             <button
@@ -170,9 +160,6 @@ export function Shop({ state, dispatch, highlightField }: { state: GameState; di
                 lit && "field-unit-highlight",
               )}
             >
-              <span className="absolute left-1 top-1 grid h-6 w-6 place-items-center rounded-md bg-background/70 text-accent" title={role.label} aria-label={role.label}>
-                <RoleIcon className="h-3.5 w-3.5" />
-              </span>
               <span className={cn("absolute right-1 top-1 rounded px-1.5 py-0.5 font-display text-sm leading-none text-accent-foreground", TIER_BG[c])}>{c}g</span>
               <Sprite id={id} size={56} className="transition group-hover:scale-110" />
               <span className="mt-1 w-full truncate text-center text-xs font-semibold">{def.name}</span>
