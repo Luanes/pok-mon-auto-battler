@@ -1,70 +1,61 @@
-import { Coins, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { baseStats, DEF_BY_ID, type Ability } from "@/game/data";
-import { cost, sellValue } from "@/game/rules";
-import { moveOf } from "@/game/moves";
-import { cn } from "@/lib/utils";
-import { Sprite, Stars, TIER_BG, TIER_BORDER, TypeBadge } from "./bits";
+import { useState } from 'react';
+import { Coins, Heart, Swords, Shield, Gauge, Crosshair, Zap, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { baseStats, DEF_BY_ID } from '@/game/data';
+import { cost, sellValue } from '@/game/rules';
+import { moveOf, PATTERN_LABEL, skillDescription } from '@/game/moves';
+import { cn } from '@/lib/utils';
+import { Sprite, Stars, TypeBadge } from './bits';
 
-const ABILITY_TEXT: Record<Ability, (p: number) => string> = {
-  strike: (p) => `Strike: hits the nearest enemy for ${Math.round(p * 1.4)} damage.`,
-  blast: (p) => `Blast: deals ${Math.round(p * 0.8)} damage to the target and enemies next to it.`,
-  heal: (p) => `Heal: restores ${Math.round(p * 1.1)} HP to the weakest ally and deals ${Math.round(p * 0.4)} damage.`,
-  shield: (p) => `Shield: gains a ${Math.round(p * 1.6)} HP shield.`,
-};
-
-export function UnitCard({
-  defId, star, onClose, onSell,
-}: { defId: number; star: 1 | 2 | 3; onClose: () => void; onSell?: (() => void) | undefined }) {
-  const def = DEF_BY_ID.get(defId)!;
-  const s = baseStats(def, star);
-  const c = cost(defId);
-  const stats: [string, string | number][] = [
-    ["HP", s.maxHp],
-    ["Attack", s.atk],
-    ["Defense", s.def],
-    ["Attack speed", s.as.toFixed(2)],
-    ["Range", s.range],
-    ["Energy", s.maxMana],
+export function UnitCard({defId, star, onClose, onSell}: {defId:number; star:1|2|3; onClose:()=>void; onSell?: (()=>void)|undefined}) {
+  const [stage,setStage]=useState<1|2|3>(star);
+  const def=DEF_BY_ID.get(defId);
+  if(!def) return null;
+  const s=baseStats(def,stage), move=moveOf(defId,stage), c=cost(defId);
+  const stats = [
+    {name:'Health', value:s.maxHp, icon:Heart}, {name:'Attack', value:s.atk, icon:Swords},
+    {name:'Armor', value:s.def, icon:Shield}, {name:'Attack speed', value:`${s.as.toFixed(2)}/s`, icon:Gauge},
+    {name:'Attack range', value:`${s.range} hex${s.range>1?'es':''}`, icon:Crosshair},
+    {name:'Cast energy', value:s.maxMana, icon:Zap},
   ];
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-background/60 p-4" onClick={onClose}>
-      <div
-        className={cn("panel relative w-72 border-2 p-4", TIER_BORDER[c])}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button className="absolute right-2 top-2 text-muted-foreground hover:text-foreground" onClick={onClose} aria-label="Close">
-          <X className="h-4 w-4" />
-        </button>
-        <div className="flex items-center justify-between">
-          <h3 className="font-display text-xl text-accent">{def.names[star - 1]}</h3>
-          <span className={cn("mr-6 rounded px-1.5 text-xs font-bold text-accent-foreground", TIER_BG[c])}>{c}g</span>
-        </div>
-        <div className="my-2 flex flex-col items-center rounded-lg bg-secondary py-3">
-          <Stars n={star} />
-          <Sprite id={defId} star={star} size={96} />
-          <div className="mt-2 flex gap-1">
-            {def.types.map((t) => <TypeBadge key={t} t={t} />)}
-          </div>
-        </div>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-          {stats.map(([k, v]) => (
-            <div key={k} className="flex justify-between border-b border-border/50 py-0.5">
-              <dt className="text-muted-foreground">{k}</dt>
-              <dd className="font-semibold">{v}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className={cn("mt-3 rounded border-l-4 bg-secondary p-2", `fx-${moveOf(defId).fx}`)} style={{ borderColor: "var(--fx)" }}>
-          <p className="font-display text-sm" style={{ color: "var(--fx)" }}>{moveOf(defId).name}</p>
-          <p className="text-xs leading-relaxed">{ABILITY_TEXT[s.ability](s.power)}</p>
-        </div>
-        {onSell && (
-          <Button className="mt-4 w-full" onClick={onSell}>
-            <Coins /> Sell for {sellValue(c, star)} gold
-          </Button>
-        )}
+  return <Dialog open onOpenChange={open=>{if(!open)onClose();}}>
+    <DialogContent className="unit-dossier max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl gap-0 overflow-y-auto p-0">
+      <div className="border-b border-border px-5 py-4 pr-12">
+        <p className="mb-1 font-mono text-xs text-accent">DIGIMON DATA · #{String(defId).padStart(3,'0')}</p>
+        <DialogTitle className="break-words font-display text-xl">{def.names[stage-1]}</DialogTitle>
+        <DialogDescription className="mt-1">{c} gold · {stage===star?'Current form':'Evolution preview'}</DialogDescription>
       </div>
-    </div>
-  );
+      <div className="grid gap-5 p-5 sm:grid-cols-[150px_1fr]">
+        <div className="flex flex-col items-center justify-center gap-2">
+          <Stars n={stage}/><Sprite id={defId} star={stage} size={112}/>
+          <div className="flex flex-wrap justify-center gap-1">{def.types.map(t=><TypeBadge key={t} t={t}/>)}</div>
+        </div>
+        <dl className="grid grid-cols-2 gap-x-5">
+          {stats.map(({name,value,icon:Icon})=><div key={name} className="border-b border-border/50 py-2">
+            <dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><Icon className="h-3.5 w-3.5"/>{name}</dt>
+            <dd className="mt-1 font-semibold tabular-nums">{value}</dd>
+          </div>)}
+        </dl>
+      </div>
+      <section className={cn('dossier-skill mx-5 border-l-4 bg-secondary/50 p-3',`fx-${move.fx}`)}>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="flex items-center gap-2 font-display text-sm"><Sparkles className="h-4 w-4"/>{move.name}</h4><span className="text-xs text-muted-foreground">{PATTERN_LABEL[move.pattern]}</span></div>
+        <p className="mt-2 text-sm leading-relaxed">{skillDescription(move,s.power)}</p>
+        <p className="mt-2 text-xs text-muted-foreground">Skill power {s.power} · Damage before armor</p>
+      </section>
+      <section className="p-5">
+        <h4 className="mb-3 font-display text-sm text-accent">Evolution line</h4>
+        <div className="grid grid-cols-3 gap-1" role="group" aria-label="Evolution forms">
+          {([1,2,3] as const).map(n=><Button key={n} variant={stage===n?'secondary':'ghost'} className="h-auto min-w-0 flex-col gap-1 px-1 py-2" aria-pressed={stage===n} aria-label={`Inspect ${def.names[n-1]}`} onClick={()=>setStage(n)}>
+            <Sprite id={defId} star={n} size={48}/><Stars n={n}/><span className="w-full break-words whitespace-normal text-xs">{def.names[n-1]}</span>
+            <span className="text-[10px] text-muted-foreground">{n===star?'Owned':n>star?`${3**(n-star)} current copies`:'Previous form'}</span>
+          </Button>)}
+        </div>
+        <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-xs tabular-nums"><thead><tr className="border-b border-border text-muted-foreground"><th className="py-2 font-normal">Stat</th>{[1,2,3].map(n=><th key={n} className="py-2 text-right font-normal">{n}★</th>)}</tr></thead>
+          <tbody>{(['maxHp','atk','def','as','range','maxMana','power'] as const).map((key,i)=><tr key={key} className="border-b border-border/40"><th className="py-1.5 font-normal text-muted-foreground">{['Health','Attack','Armor','Attacks / sec','Range (hexes)','Cast energy','Skill power'][i]}</th>{[1,2,3].map(n=><td key={n} className={cn('py-1.5 text-right',n===stage&&'font-semibold text-accent')}>{key==='as'?baseStats(def,n)[key].toFixed(2):baseStats(def,n)[key]}</td>)}</tr>)}</tbody>
+        </table></div>
+        {onSell && <Button className="mt-4 w-full" onClick={onSell}><Coins/>Sell {def.names[star-1]} for {sellValue(c,star)} gold</Button>}
+      </section>
+    </DialogContent>
+  </Dialog>;
 }

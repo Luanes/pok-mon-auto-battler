@@ -1,12 +1,13 @@
 import { useRef, useState, type Dispatch } from "react";
 import { DEF_BY_ID, type PokeType } from "@/game/data";
-import { moveOf } from "@/game/moves";
+import { moveOf, type Projectile, type SkillPattern } from "@/game/moves";
 import { GRID_ROWS, type CombatResult } from "@/game/combat";
 import { BOARD_COLS, BOARD_ROWS } from "@/game/rules";
 import type { Action, GameState, Loc } from "@/game/state";
 import { cn } from "@/lib/utils";
 import { Bar, Sprite, Stars } from "./bits";
 import { startUnitDrag } from "./drag";
+import { AttackProjectile } from './AttackProjectile';
 
 const W = 84;
 const ROW_STEP = 64;
@@ -95,14 +96,14 @@ export function Board({ state, dispatch, combat, frame, onInspect, highlightFiel
     }
   }
 
-  type Shown = { uid: string; defId: number; star: number; row: number; col: number; hp?: number; maxHp?: number; mana?: number; maxMana?: number; shield?: number; enemy: boolean; alive: boolean };
+  type Shown = { uid: string; defId: number; star: number; row: number; col: number; hp?: number; maxHp?: number; mana?: number; maxMana?: number; shield?: number; stunned?: boolean; poisoned?: boolean; enemy: boolean; alive: boolean };
   let shown: Shown[] = [];
   const hits = new Set<string>();
   const casts = new Map<string, string>();
-  type FxItem = { key: string; fx: string; ability: string; name: string; x: number; y: number; dx: number; dy: number; ax?: number | undefined; ay?: number | undefined };
+  type FxItem = { key: string; fx: string; ability: string; name: string; pattern: SkillPattern; radius: number; points: {x:number;y:number}[]; x: number; y: number; dx: number; dy: number };
   const fxs: FxItem[] = [];
   const lunges = new Map<string, { x: number; y: number }>();
-  type Shot = { key: string; fx: string; x: number; y: number; dx: number; dy: number };
+  type Shot = { key: string; fx: string; projectile: Projectile; variant: number; x: number; y: number; dx: number; dy: number };
   const shots: Shot[] = [];
   if (combat) {
     const last = Math.max(0, combat.frames.length - 1);
@@ -114,8 +115,9 @@ export function Board({ state, dispatch, combat, frame, onInspect, highlightFiel
       return { ...u, defId: m?.defId ?? 0, star: m?.star ?? 1, enemy: m?.side === 1 };
     });
     for (const ev of combat.events[fNow] ?? []) {
-      if (ev.to) hits.add(ev.to);
-      if (ev.kind === "cast") casts.set(ev.from, moveOf(meta.get(ev.from)!.defId).fx);
+      for (const uid of ev.targets ?? (ev.to ? [ev.to] : [])) hits.add(uid);
+      const caster = meta.get(ev.from);
+      if (ev.kind === "cast" && caster) casts.set(ev.from, moveOf(caster.defId,caster.star).fx);
     }
     const center = (r: number, c: number) => {
       const p = pos(r, c);
@@ -134,7 +136,9 @@ export function Board({ state, dispatch, combat, frame, onInspect, highlightFiel
             const dx = b.x - a.x, dy = b.y - a.y;
             const d = Math.hypot(dx, dy) || 1;
             if (d > W * 1.5) {
-              shots.push({ key: `a${fi}-${ev.from}`, fx: moveOf(meta.get(ev.from)?.defId ?? 1).fx, x: a.x, y: a.y, dx, dy });
+              const caster = meta.get(ev.from);
+              const move = moveOf(caster?.defId ?? 1,caster?.star ?? 1);
+              shots.push({ key: `a${fi}-${ev.from}`, fx: move.fx, projectile: move.projectile, variant: caster?.defId ?? 1, x: a.x, y: a.y, dx, dy });
             } else if (fNow - fi <= 1) {
               const k = fNow === fi ? 18 : 8;
               lunges.set(ev.from, { x: (dx / d) * k, y: (dy / d) * k });
@@ -144,13 +148,14 @@ export function Board({ state, dispatch, combat, frame, onInspect, highlightFiel
         if (ev.kind !== "cast") continue;
         const src = at.get(ev.from);
         if (!src) continue;
-        const mv = moveOf(meta.get(ev.from)!.defId);
+        const caster = meta.get(ev.from);
+        if (!caster) continue;
+        const mv = moveOf(caster.defId,caster.star);
         const a = center(src.row, src.col);
         const tu = ev.to ? at.get(ev.to) : null;
         const b = tu ? center(tu.row, tu.col) : a;
-        const al = ev.ally ? at.get(ev.ally) : null;
-        const c = al ? center(al.row, al.col) : null;
-        fxs.push({ key: `${fi}-${ev.from}`, fx: mv.fx, ability: ev.ability, name: mv.name, x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, ax: c ? c.x - a.x : undefined, ay: c ? c.y - a.y : undefined });
+        const points = (ev.targets ?? (ev.to ? [ev.to] : [])).flatMap(uid=> {const unit=at.get(uid); if(!unit)return []; const p=center(unit.row,unit.col);return [{x:p.x-a.x,y:p.y-a.y}];});
+        fxs.push({ key: `${fi}-${ev.from}`, fx: mv.fx, ability: ev.ability, pattern: mv.pattern, radius:mv.radius, points, name: mv.name, x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y });
       }
     }
   } else {
@@ -213,11 +218,11 @@ export function Board({ state, dispatch, combat, frame, onInspect, highlightFiel
                 <Stars n={u.star} />
                 {u.hp != null && (
                   <div className="mb-0.5 w-14 space-y-px">
-                    <Bar value={u.hp + (u.shield ?? 0)} max={u.maxHp!} className={u.enemy ? "bg-hp-enemy" : "bg-hp"} />
-                    <Bar value={u.mana!} max={u.maxMana!} className="bg-mana" />
+                    <Bar value={u.hp + (u.shield ?? 0)} max={u.maxHp ?? 1} className={u.enemy ? "bg-hp-enemy" : "bg-hp"} />
+                    <Bar value={u.mana ?? 0} max={u.maxMana ?? 1} className="bg-mana" />
                   </div>
                 )}
-                <div className={cn("relative", hits.has(u.uid) && "hit")}>
+                <div className={cn("relative", hits.has(u.uid) && "hit",u.stunned&&'unit-frozen',u.poisoned&&'unit-poisoned')}>
                   <Sprite id={u.defId} star={u.star} size={size} className={u.enemy ? "-scale-x-100" : ""} />
                   {casts.has(u.uid) && (
                     <div key={frame} className={cn("cast-ring absolute inset-0 rounded-full", `fx-${casts.get(u.uid)}`)} />
@@ -233,8 +238,8 @@ export function Board({ state, dispatch, combat, frame, onInspect, highlightFiel
             className={cn("fx-root", `fx-${sh.fx}`)}
             style={{ left: sh.x, top: sh.y, ["--dx" as string]: `${sh.dx}px`, ["--dy" as string]: `${sh.dy}px` }}
           >
-            <span className="shot-travel"><span className="shot" /><span className="shot shot-trail" /></span>
-            <span className="shot-pop" style={{ left: sh.dx, top: sh.dy }} />
+            <span className="shot-travel"><span className="shot-orient" style={{rotate:`${Math.atan2(sh.dy,sh.dx)*180/Math.PI}deg`}}><AttackProjectile shape={sh.projectile} variant={sh.variant}/></span></span>
+            <span className="attack-hit" style={{ left: sh.dx, top: sh.dy }} />
           </div>
         ))}
         {fxs.map((f) => (
@@ -243,19 +248,19 @@ export function Board({ state, dispatch, combat, frame, onInspect, highlightFiel
             className={cn("fx-root", `fx-${f.fx}`, `ab-${f.ability}`)}
             style={{ left: f.x, top: f.y, ["--dx" as string]: `${f.dx}px`, ["--dy" as string]: `${f.dy}px` }}
           >
-            {f.ability === "shield" ? (
-              <>
-                <span className="fx-dome" />
-                <ElementImpact fx={f.fx} x={0} y={0} />
-              </>
-            ) : (
-              <>
-                <ElementTravel fx={f.fx} dx={f.dx} dy={f.dy} />
-                <span className="fx-burst" style={{ left: f.dx, top: f.dy }} />
-                <ElementImpact fx={f.fx} x={f.dx} y={f.dy} big={f.ability === "blast"} />
-              </>
-            )}
-            {f.ax != null && <span className="fx-heal" style={{ left: f.ax, top: f.ay }} />}
+            {f.pattern === 'cone' && <span className="skill-cone" style={{width:f.radius*W,rotate:`${Math.atan2(f.dy,f.dx)*180/Math.PI}deg`}}/>}
+            {['burst','nova','poison'].includes(f.pattern) && <span className={cn('skill-area',`area-${f.pattern}`)} style={{left:f.dx,top:f.dy,width:(f.radius*2+1)*W,height:(f.radius*2+1)*ROW_STEP}}/>}
+            {f.pattern === 'line' && <ElementTravel fx={f.fx==='fire'?'fire':'beam'} dx={f.dx * 3} dy={f.dy * 3}/>}
+            {f.points.map((p,i)=> {
+              const previous=f.pattern==='chain'&&i>0?f.points[i-1]:{x:0,y:0};
+              if(f.pattern==='heal') return <span key={i} className="fx-heal" style={{left:p.x,top:p.y}}><i className="heal-cross"/></span>;
+              if(f.pattern==='shield') return <span key={i} className="fx-dome" style={{left:p.x,top:p.y}}/>;
+              return <span key={i} className="skill-recipient" style={{left:previous.x,top:previous.y,['--dx' as string]:`${p.x-previous.x}px`,['--dy' as string]:`${p.y-previous.y}px`}}>
+                {!['cone','line','nova'].includes(f.pattern)&&<ElementTravel fx={f.pattern==='chain'?'thunder':f.fx} dx={p.x-previous.x} dy={p.y-previous.y}/>}
+                <ElementImpact fx={f.fx} x={p.x-previous.x} y={p.y-previous.y} big={false}/>
+                {f.pattern==='drain'&&<span className="drain-return" style={{['--dx' as string]:`${p.x}px`,['--dy' as string]:`${p.y}px`}}/>}
+              </span>;
+            })}
             <span className="fx-label font-display">{f.name}!</span>
           </div>
         ))}
