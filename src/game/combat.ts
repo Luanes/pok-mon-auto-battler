@@ -1,6 +1,9 @@
 import { DEF_BY_ID, baseStats, type Ability, type PokeType } from "./data";
 import { activeTiers, BOARD_COLS, BOARD_ROWS, SYNERGY_VALUES } from "./rules";
 import { makeRng } from "./rng";
+import { moveOf, type SkillPattern } from './moves';
+import { skillTargets } from './skills';
+import { nextCombatStep } from './pathfinding';
 
 export const GRID_ROWS = BOARD_ROWS * 2;
 export const TICK = 0.1; // seconds
@@ -25,6 +28,8 @@ export interface FrameUnit {
   maxMana: number;
   shield: number;
   alive: boolean;
+  stunned?: boolean;
+  poisoned?: boolean;
 }
 export interface CombatEvent {
   kind: "attack" | "cast";
@@ -33,6 +38,8 @@ export interface CombatEvent {
   ability: Ability;
   /** Ally healed by a heal cast. */
   ally?: string;
+  targets?: string[];
+  pattern?: SkillPattern;
 }
 export interface CombatResult {
   units: { uid: string; defId: number; star: number; side: 0 | 1 }[];
@@ -55,6 +62,10 @@ interface Sim extends FrameUnit {
   cd: number;
   moveCd: number;
   regen: number;
+  stun: number;
+  poison: number;
+  poisonDps: number;
+  slow: number;
 }
 
 function cube(row: number, col: number) {
@@ -77,7 +88,8 @@ export function toGrid(side: 0 | 1, row: number, col: number) {
 function buildSide(placed: Placed[], side: 0 | 1): Sim[] {
   const tiers = activeTiers(placed.map((p) => p.defId));
   return placed.map((p) => {
-    const def = DEF_BY_ID.get(p.defId)!;
+    const def = DEF_BY_ID.get(p.defId);
+    if (!def) throw new Error(`Unknown Digimon ${p.defId}`);
     const s = baseStats(def, p.star);
     const v = (k: PokeType) => (def.types.includes(k) && tiers[k] >= 0 ? SYNERGY_VALUES[k][tiers[k]] : 0);
     let { maxHp, atk, as, power } = s;
@@ -116,6 +128,7 @@ function buildSide(placed: Placed[], side: 0 | 1): Sim[] {
       cd: 0.3,
       moveCd: 0,
       regen,
+      stun: 0, poison: 0, poisonDps: 0, slow: 0,
     };
   });
 }
@@ -132,8 +145,11 @@ export function simulate(home: Placed[], away: Placed[], seed: number): CombatRe
     units.map((u) => ({
       uid: u.uid, row: u.row, col: u.col, hp: Math.max(0, Math.round(u.hp)), maxHp: u.maxHp,
       mana: Math.round(u.mana), maxMana: u.maxMana, shield: Math.round(u.shield), alive: u.alive,
+      stunned: u.stun > 0, poisoned: u.poison > 0,
     }));
   const damage = (target: Sim, amount: number) => {
+    if (!target.alive) return 0;
+    const before = target.hp;
     let dmg = amount * (100 / (100 + target.def));
     if (target.shield > 0) {
       const absorbed = Math.min(target.shield, dmg);
@@ -143,6 +159,7 @@ export function simulate(home: Placed[], away: Placed[], seed: number): CombatRe
     target.hp -= dmg;
     target.mana = Math.min(target.maxMana, target.mana + Math.min(8, dmg * 0.04));
     if (target.hp <= 0) target.alive = false;
+    return Math.min(before, Math.max(0, before - target.hp));
   };
   const occupied = (r: number, c: number) => units.some((u) => u.alive && u.row === r && u.col === c);
   const sideAlive = (s: 0 | 1) => units.some((u) => u.alive && u.side === s);
@@ -155,6 +172,10 @@ export function simulate(home: Placed[], away: Placed[], seed: number): CombatRe
     const ev: CombatEvent[] = [];
     for (const u of units) {
       if (!u.alive) continue;
+      if (u.poison > 0) { damage(u, u.poisonDps * Math.min(TICK, u.poison)); u.poison = Math.max(0, u.poison - TICK); }
+      if (!u.alive) continue;
+      u.slow = Math.max(0, u.slow - TICK);
+      if (u.stun > 0) { u.stun = Math.max(0, u.stun - TICK); continue; }
       if (u.regen) u.hp = Math.min(u.maxHp, u.hp + u.regen * TICK);
       const enemies = units.filter((e) => e.alive && e.side !== u.side);
       if (!enemies.length) break;
@@ -169,24 +190,24 @@ export function simulate(home: Placed[], away: Placed[], seed: number): CombatRe
       }
       if (u.mana >= u.maxMana) {
         u.mana = 0;
-        ev.push({ kind: "cast", from: u.uid, to: target.uid, ability: u.ability });
-        if (u.ability === "strike") damage(target, u.power * 1.4);
-        else if (u.ability === "blast") {
-          for (const e of enemies)
-            if (hexDist(target.row, target.col, e.row, e.col) <= 1) damage(e, u.power * 0.8);
-        } else if (u.ability === "heal") {
-          const allies = units.filter((a) => a.alive && a.side === u.side);
-          const low = allies.reduce((m, a) => (a.hp / a.maxHp < m.hp / m.maxHp ? a : m), allies[0]);
-          low.hp = Math.min(low.maxHp, low.hp + u.power * 1.1);
-          ev[ev.length - 1].ally = low.uid;
-          damage(target, u.power * 0.4);
-        } else if (u.ability === "shield") {
-          u.shield += u.power * 1.6;
+        const move = moveOf(u.defId, u.star);
+        const allies = units.filter(a => a.alive && a.side === u.side);
+        const recipients = skillTargets(move, u, target, enemies, allies);
+        ev.push({ kind: 'cast', from: u.uid, to: target.uid, ability: move.pattern === 'heal' ? 'heal' : move.pattern === 'shield' ? 'shield' : ['burst','cone','nova','poison'].includes(move.pattern) ? 'blast' : 'strike', pattern: move.pattern, targets: recipients.map(a=>a.uid) });
+        for (const recipient of recipients) {
+          if (move.pattern === 'heal') { recipient.hp = Math.min(recipient.maxHp,recipient.hp + u.power * 0.9); continue; }
+          if (move.pattern === 'shield') { recipient.shield += u.power * 1.2; continue; }
+          const dealt = damage(recipient,u.power * move.multiplier);
+          if (move.pattern === 'drain') u.hp = Math.min(u.maxHp,u.hp + dealt * 0.6);
+          if (move.pattern === 'poison') { recipient.poison=move.duration; recipient.poisonDps=Math.max(recipient.poisonDps,u.power*0.18); }
+          if (move.pattern === 'freeze') recipient.stun=Math.max(recipient.stun,move.duration);
+          if (move.pattern === 'nova') recipient.slow=2;
         }
+        if (move.pattern === 'shield') damage(target,u.power*0.4);
         continue;
       }
       if (best <= u.range) {
-        u.cd -= TICK;
+        u.cd -= TICK * (u.slow > 0 ? 0.7 : 1);
         if (u.cd <= 0) {
           u.cd += 1 / u.as;
           const variance = 0.9 + rng.next() * 0.2;
@@ -198,22 +219,10 @@ export function simulate(home: Placed[], away: Placed[], seed: number): CombatRe
         u.moveCd -= TICK;
         if (u.moveCd <= 0) {
           u.moveCd = 0.45;
-          let step: { r: number; c: number } | null = null;
-          let stepD = best;
-          for (let r = u.row - 1; r <= u.row + 1; r++) {
-            for (let c = u.col - 1; c <= u.col + 1; c++) {
-              if (r < 0 || r >= GRID_ROWS || c < 0 || c >= BOARD_COLS) continue;
-              if (hexDist(u.row, u.col, r, c) !== 1 || occupied(r, c)) continue;
-              const d = hexDist(r, c, target.row, target.col);
-              if (d < stepD) {
-                stepD = d;
-                step = { r, c };
-              }
-            }
-          }
+          const step = nextCombatStep(u, enemies, u.range, GRID_ROWS, BOARD_COLS, occupied, hexDist);
           if (step) {
-            u.row = step.r;
-            u.col = step.c;
+            u.row = step.row;
+            u.col = step.col;
           }
         }
       }
