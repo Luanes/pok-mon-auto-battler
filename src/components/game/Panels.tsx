@@ -1,9 +1,9 @@
 import { useRef, useState, type Dispatch } from "react";
-import { Lock, LockOpen, RefreshCw, TrendingUp } from "lucide-react";
+import { Coins, Flame, Lock, LockOpen, RefreshCw, Snowflake, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DEF_BY_ID, type PokeType } from "@/game/data";
 import {
-  REROLL_COST, sellValue, XP_COST, XP_TO_NEXT, cost,
+  REROLL_COST, sellValue, XP_COST, XP_TO_NEXT, cost, SHOP_ODDS, interest, streakBonus, BASE_INCOME,
 } from "@/game/rules";
 import type { Action, GameState, Loc } from "@/game/state";
 import { cn } from "@/lib/utils";
@@ -87,7 +87,7 @@ export function Bench({ state, dispatch, onInspect, highlightField }: { state: G
   );
 }
 
-export function Shop({ state, dispatch, highlightField }: { state: GameState; dispatch: Dispatch<Action>; highlightField: PokeType | null }) {
+export function Shop({ state, dispatch, highlightField, onInspect }: { state: GameState; dispatch: Dispatch<Action>; highlightField: PokeType | null; onInspect: (defId: number) => void }) {
   const [sellHover, setSellHover] = useState<number | null>(null);
   const fromShop = useRef(false);
   const depth = useRef(0);
@@ -121,18 +121,7 @@ export function Shop({ state, dispatch, highlightField }: { state: GameState; di
           Drop to sell
         </div>
       )}
-      <div className="flex w-36 flex-col gap-2">
-        <div className="text-xs text-muted-foreground">
-          Level <span className="font-display text-base text-foreground">{state.level}</span>
-          {state.level < 9 && <span> · {state.xp}/{need} XP</span>}
-        </div>
-        <Button variant="secondary" size="sm" disabled={state.gold < XP_COST || state.level >= 9} onClick={() => dispatch({ type: "BUY_XP" })}>
-          <TrendingUp /> Buy XP ({XP_COST}g)
-        </Button>
-        <Button variant="secondary" size="sm" disabled={state.gold < REROLL_COST} onClick={() => dispatch({ type: "REROLL" })}>
-          <RefreshCw /> Reroll ({REROLL_COST}g)
-        </Button>
-      </div>
+      <ShopOdds level={state.level} xp={state.xp} need={need} />
       <div className="grid flex-1 grid-cols-5 gap-2">
         {state.shop.map((id, i) => {
           if (id == null) return <div key={i} className="rounded-lg border border-dashed border-border/60" />;
@@ -154,9 +143,11 @@ export function Shop({ state, dispatch, highlightField }: { state: GameState; di
               }}
               onDragEnd={() => { fromShop.current = false; depth.current = 0; setSellHover(null); }}
               onClick={() => dispatch({ type: "BUY", index: i })}
-              disabled={!afford}
+              onContextMenu={(e) => { e.preventDefault(); onInspect(id); }}
+              aria-disabled={!afford}
               className={cn(
-                "group relative flex flex-col items-center overflow-hidden rounded-lg border-2 bg-secondary p-1.5 text-left transition hover:-translate-y-0.5 disabled:opacity-40",
+                "group relative flex flex-col items-center overflow-hidden rounded-lg border-2 bg-secondary p-1.5 text-left transition hover:-translate-y-0.5",
+                !afford && "opacity-40",
                 TIER_BORDER[c],
                 lit && "field-unit-highlight",
               )}
@@ -173,12 +164,84 @@ export function Shop({ state, dispatch, highlightField }: { state: GameState; di
           );
         })}
       </div>
-      <div className="flex w-20 flex-col items-center justify-center gap-2">
-        <div className="font-display text-2xl text-gold">{state.gold}</div>
-        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">gold</div>
-        <Button variant="ghost" size="icon" onClick={() => dispatch({ type: "TOGGLE_LOCK" })} title={state.locked ? "Unlock shop" : "Lock shop for next round"}>
-          {state.locked ? <Lock className="text-gold" /> : <LockOpen />}
-        </Button>
+      <div className="flex w-56 flex-col gap-2">
+        <div className="flex items-center justify-between rounded-md border border-gold/40 bg-background/60 px-3 py-1.5">
+          <span className="flex items-center gap-1.5 font-display text-2xl text-gold"><Coins className="h-5 w-5" />{state.gold}</span>
+          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => dispatch({ type: "TOGGLE_LOCK" })} title={state.locked ? "Unlock shop" : "Lock shop for next round"}>
+            {state.locked ? <Lock className="text-gold" /> : <LockOpen />}
+          </Button>
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          <Button variant="secondary" size="sm" disabled={state.gold < XP_COST || state.level >= 9} onClick={() => dispatch({ type: "BUY_XP" })}>
+            <TrendingUp /> XP {XP_COST}g
+          </Button>
+          <Button variant="secondary" size="sm" disabled={state.gold < REROLL_COST} onClick={() => dispatch({ type: "REROLL" })}>
+            <RefreshCw /> Roll {REROLL_COST}g
+          </Button>
+        </div>
+        <Economy gold={state.gold} streak={state.streak} />
+      </div>
+    </div>
+  );
+}
+
+function ShopOdds({ level, xp, need }: { level: number; xp: number; need: number | undefined }) {
+  const now = SHOP_ODDS[level] ?? [];
+  const next = level < 9 ? SHOP_ODDS[level + 1] : undefined;
+  return (
+    <div className="flex w-44 flex-col gap-1.5">
+      <div className="flex items-baseline justify-between text-xs text-muted-foreground">
+        <span>Level <span className="font-display text-base text-foreground">{level}</span></span>
+        {level < 9 && need ? <span className="tabular-nums">{xp}/{need} XP</span> : <span>Max</span>}
+      </div>
+      {level < 9 && need ? (
+        <div className="h-1 overflow-hidden rounded-full bg-background"><div className="h-full bg-accent" style={{ width: `${(xp / need) * 100}%` }} /></div>
+      ) : null}
+      <div className="grid grid-cols-5 gap-1">
+        {now.map((p, t) => (
+          <div key={t} className={cn("rounded border-t-2 bg-background/50 py-0.5 text-center", TIER_BORDER[t + 1], p === 0 && "opacity-35")}>
+            <div className="text-[9px] text-muted-foreground">{t + 1}g</div>
+            <div className="text-xs font-semibold tabular-nums">{p}%</div>
+          </div>
+        ))}
+      </div>
+      {next && (
+        <div className="grid grid-cols-5 gap-1 text-center text-[10px] tabular-nums text-muted-foreground" title={`Odds at level ${level + 1}`}>
+          {next.map((p, t) => {
+            const d = p - (now[t] ?? 0);
+            return (
+              <div key={t}>
+                {p}%
+                {d !== 0 && <span className={cn("block leading-none", d > 0 ? "text-accent" : "text-primary")}>{d > 0 ? "+" : ""}{d}</span>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {next && <div className="text-center text-[9px] uppercase tracking-wider text-muted-foreground">at level {level + 1}</div>}
+    </div>
+  );
+}
+
+function Economy({ gold, streak }: { gold: number; streak: number }) {
+  const int = interest(gold);
+  const bonus = streakBonus(streak);
+  const len = Math.abs(streak);
+  const nextStep = [3, 5, 7].find((n) => n > len);
+  const win = streak > 0;
+  return (
+    <div className="grid grid-cols-3 gap-1 text-center text-[10px] text-muted-foreground">
+      <div className="rounded bg-background/50 py-1" title={`+1 gold per 10 held (max 5). Next at ${Math.min(50, (int + 1) * 10)}g`}>
+        <div className="font-semibold text-gold tabular-nums text-xs">+{int}</div>interest
+      </div>
+      <div className="rounded bg-background/50 py-1" title={`Streak bonus: 3 in a row +1, 5 +2, 7 +3.${nextStep ? ` Next bonus at ${nextStep}.` : ""}`}>
+        <div className={cn("flex items-center justify-center gap-0.5 text-xs font-semibold tabular-nums", len === 0 ? "" : win ? "text-primary" : "text-accent")}>
+          {len > 0 && (win ? <Flame className="h-3 w-3" /> : <Snowflake className="h-3 w-3" />)}{len}{bonus > 0 && <span className="text-gold">+{bonus}</span>}
+        </div>
+        {len === 0 ? "streak" : win ? "wins" : "losses"}
+      </div>
+      <div className="rounded bg-background/50 py-1" title="Gold you'll get after the next fight (win bonus not included)">
+        <div className="font-semibold text-gold tabular-nums text-xs">+{BASE_INCOME + int + bonus}</div>next round
       </div>
     </div>
   );
