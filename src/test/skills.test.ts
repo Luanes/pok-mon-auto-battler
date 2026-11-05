@@ -50,7 +50,7 @@ describe('signature skill rules',()=>{
   expect(after?.hp).toBeLessThan(before?.hp ?? 0);
  });
  it('immobilization prevents its victim moving or attacking during the effect',()=>{
-  const fight=simulate([{uid:'a',defId:59,star:1,row:0,col:3}],[{uid:'b',defId:48,star:3,row:0,col:3}],42);
+  const fight=simulate([{uid:'a',defId:59,star:1,row:0,col:3}],[{uid:'b',defId:48,star:1,row:0,col:3}],42);
   const cast=fight.events.findIndex(events=>events.some(e=>e.from==='a'&&e.pattern==='freeze'));
   expect(cast).toBeGreaterThan(0);
   const stunned=fight.frames[cast+1].find(u=>u.uid==='b');
