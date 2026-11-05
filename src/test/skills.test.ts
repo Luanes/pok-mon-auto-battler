@@ -40,4 +40,22 @@ describe('signature skill rules',()=>{
   const fight=simulate(home,away,42);expect(simulate(home,away,42)).toEqual(fight);
   expect(fight.events.flat().some(e=>e.kind==='cast'&&e.targets?.length)).toBe(true);
  });
+ it('poison remains active after the cast and deals ongoing damage',()=>{
+  const fight=simulate([{uid:'a',defId:62,star:3,row:0,col:3}],[{uid:'b',defId:48,star:3,row:0,col:3}],42);
+  const cast=fight.events.findIndex(events=>events.some(e=>e.from==='a'&&e.pattern==='poison'));
+  expect(cast).toBeGreaterThan(0);
+  const before=fight.frames[cast].find(u=>u.uid==='b');
+  const after=fight.frames[cast+1].find(u=>u.uid==='b');
+  expect(after?.poisoned).toBe(true);
+  expect(after?.hp).toBeLessThan(before?.hp ?? 0);
+ });
+ it('immobilization prevents its victim moving or attacking during the effect',()=>{
+  const fight=simulate([{uid:'a',defId:59,star:1,row:0,col:3}],[{uid:'b',defId:48,star:3,row:0,col:3}],42);
+  const cast=fight.events.findIndex(events=>events.some(e=>e.from==='a'&&e.pattern==='freeze'));
+  expect(cast).toBeGreaterThan(0);
+  const stunned=fight.frames[cast+1].find(u=>u.uid==='b');
+  expect(stunned?.stunned).toBe(true);
+  expect(fight.events[cast+1].some(e=>e.from==='b')).toBe(false);
+  expect(stunned?.row).toBe(fight.frames[cast].find(u=>u.uid==='b')?.row);
+ });
 });
