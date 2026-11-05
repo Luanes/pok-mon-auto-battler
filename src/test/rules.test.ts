@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addXp, interest, roundIncome, sellValue, activeTiers, makePool, rollShop } from "@/game/rules";
+import { addXp, interest, streakBonus, roundIncome, sellValue, activeTiers, makePool, rollShop } from "@/game/rules";
 import { simulate } from "@/game/combat";
 import { makeRng } from "@/game/rng";
 import { mergeUnits, newGame, reducer } from "@/game/state";
@@ -12,7 +12,15 @@ describe("economy", () => {
   });
   it("income = 5 base + interest + streak", () => {
     expect(roundIncome(30, 0)).toBe(8);
-    expect(roundIncome(50, -5)).toBe(13);
+    expect(roundIncome(50, -5)).toBe(12);
+  });
+  it("streaks pay +1 at 3, +2 at 5, +3 at 7 (wins or losses)", () => {
+    expect(streakBonus(2)).toBe(0);
+    expect(streakBonus(3)).toBe(1);
+    expect(streakBonus(-4)).toBe(1);
+    expect(streakBonus(5)).toBe(2);
+    expect(streakBonus(-7)).toBe(3);
+    expect(streakBonus(10)).toBe(3);
   });
   it("sell values", () => {
     expect(sellValue(3, 1)).toBe(3);

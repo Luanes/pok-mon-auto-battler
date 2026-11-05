@@ -43,9 +43,9 @@ export function interest(gold: number) {
 
 export function streakBonus(streak: number) {
   const s = Math.abs(streak);
-  if (s >= 5) return 3;
-  if (s >= 4) return 2;
-  if (s >= 2) return 1;
+  if (s >= 7) return 3;
+  if (s >= 5) return 2;
+  if (s >= 3) return 1;
   return 0;
 }
 
