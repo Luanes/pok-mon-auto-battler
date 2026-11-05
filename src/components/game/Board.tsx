@@ -1,5 +1,5 @@
 import { useRef, useState, type Dispatch } from "react";
-import { DEF_BY_ID, type PokeType } from "@/game/data";
+import { baseStats, DEF_BY_ID, type PokeType } from "@/game/data";
 import { moveOf, type Projectile, type SkillPattern } from "@/game/moves";
 import { GRID_ROWS, type CombatResult } from "@/game/combat";
 import { BOARD_COLS, BOARD_ROWS } from "@/game/rules";
@@ -135,8 +135,9 @@ export function Board({ state, dispatch, combat, frame, onInspect, highlightFiel
             const b = center(tu.row, tu.col);
             const dx = b.x - a.x, dy = b.y - a.y;
             const d = Math.hypot(dx, dy) || 1;
-            if (d > W * 1.5) {
-              const caster = meta.get(ev.from);
+            const caster = meta.get(ev.from);
+            const definition = caster ? DEF_BY_ID.get(caster.defId) : undefined;
+            if (definition && baseStats(definition,caster?.star ?? 1).range > 1) {
               const move = moveOf(caster?.defId ?? 1,caster?.star ?? 1);
               shots.push({ key: `a${fi}-${ev.from}`, fx: move.fx, projectile: move.projectile, variant: caster?.defId ?? 1, x: a.x, y: a.y, dx, dy });
             } else if (fNow - fi <= 1) {
