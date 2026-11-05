@@ -215,6 +215,7 @@ export function Board({ state, dispatch, combat, frame, onInspect, highlightFiel
                 onDragStart={(e) => startUnitDrag(e, { zone: "board", row: u.row - BOARD_ROWS, col: u.col })}
                 title={`${def.names[u.star - 1]} ★${u.star}`}
                 onClick={() => onInspect(u.defId, u.star as 1 | 2 | 3, combat ? null : { zone: "board", row: u.row - BOARD_ROWS, col: u.col })}
+                onContextMenu={(e) => { e.preventDefault(); onInspect(u.defId, u.star as 1 | 2 | 3, combat ? null : { zone: "board", row: u.row - BOARD_ROWS, col: u.col }); }}
               >
                 <Stars n={u.star} />
                 {u.hp != null && (

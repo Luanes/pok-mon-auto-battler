@@ -72,6 +72,7 @@ export function Bench({ state, dispatch, onInspect, highlightField }: { state: G
               onDragStart={(e) => startUnitDrag(e, { zone: "bench", i })}
               onDragEnd={() => setOver(null)}
               onClick={() => onInspect(u.defId, u.star, { zone: "bench", i })}
+              onContextMenu={(e) => { e.preventDefault(); onInspect(u.defId, u.star, { zone: "bench", i }); }}
               className={cn("owned-unit flex cursor-grab flex-col items-center", highlightField && DEF_BY_ID.get(u.defId)?.types.includes(highlightField) && "field-unit-highlight")}
               data-highlighted={Boolean(highlightField && DEF_BY_ID.get(u.defId)?.types.includes(highlightField))}
               title={`${DEF_BY_ID.get(u.defId)?.names[u.star - 1]} ★${u.star}`}

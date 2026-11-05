@@ -51,9 +51,6 @@ export function UnitCard({defId, star, onClose, onSell}: {defId:number; star:1|2
             <span className="text-[10px] text-muted-foreground">{n===star?'Owned':n>star?`${3**(n-star)} current copies`:'Previous form'}</span>
           </Button>)}
         </div>
-        <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-xs tabular-nums"><thead><tr className="border-b border-border text-muted-foreground"><th className="py-2 font-normal">Stat</th>{[1,2,3].map(n=><th key={n} className="py-2 text-right font-normal">{n}★</th>)}</tr></thead>
-          <tbody>{(['maxHp','atk','def','as','range','maxMana','power'] as const).map((key,i)=><tr key={key} className="border-b border-border/40"><th className="py-1.5 font-normal text-muted-foreground">{['Health','Attack','Armor','Attacks / sec','Range (hexes)','Cast energy','Skill power'][i]}</th>{[1,2,3].map(n=><td key={n} className={cn('py-1.5 text-right',n===stage&&'font-semibold text-accent')}>{key==='as'?baseStats(def,n)[key].toFixed(2):baseStats(def,n)[key]}</td>)}</tr>)}</tbody>
-        </table></div>
         {onSell && <Button className="mt-4 w-full" onClick={onSell}><Coins/>Sell {def.names[star-1]} for {sellValue(c,star)} gold</Button>}
       </section>
     </DialogContent>

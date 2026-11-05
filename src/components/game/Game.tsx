@@ -120,7 +120,7 @@ export function Game() {
           }
         />
       )}
-      <Shop state={state} dispatch={dispatch} highlightField={highlightField} />
+      <Shop state={state} dispatch={dispatch} highlightField={highlightField} onInspect={(id) => onInspect(id, 1, null)} />
       {evolution && <Digivolution key={evolution.id} evolution={evolution} onComplete={completeEvolution} />}
     </main>
   );
