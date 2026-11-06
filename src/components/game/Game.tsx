@@ -5,17 +5,13 @@ import { initialState, placement, reducer } from "@/game/state";
 import { Board } from "./Board";
 import { Bench, Opponents, Shop, Synergies } from "./Panels";
 import { Sprite } from "./bits";
-import { UnitCard } from "./UnitCard";
 import { Digivolution } from "./Digivolution";
-import type { Loc } from "@/game/state";
 import type { PokeType } from "@/game/data";
 
 export function Game() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
   const [frame, setFrame] = useState(0);
   const [highlightField, setHighlightField] = useState<PokeType | null>(null);
-  const [inspect, setInspect] = useState<{ defId: number; star: 1 | 2 | 3; loc: Loc | null } | null>(null);
-  const onInspect = (defId: number, star: 1 | 2 | 3, loc: Loc | null) => setInspect({ defId, star, loc });
   const combat = state.combat;
   const done = combat ? frame >= combat.frames.length - 1 : false;
   const evolution = state.digivolutions[0];
@@ -83,7 +79,7 @@ export function Game() {
             {oppName ? <>vs <span className="font-semibold text-foreground">{oppName}</span></> : "Drag Digimon onto the green tiles"}
             <span className="ml-3">Team {state.board.length}/{state.level}</span>
           </div>
-          <Board state={state} dispatch={dispatch} combat={combat} frame={frame} onInspect={onInspect} highlightField={highlightField} />
+          <Board state={state} dispatch={dispatch} combat={combat} frame={frame} highlightField={highlightField} />
           {state.phase === "planning" && (
             <div className="mt-2 flex flex-col items-center gap-1">
               {state.log && <p className="text-sm text-gold">{state.log}</p>}
@@ -104,23 +100,8 @@ export function Game() {
         <Opponents state={state} />
       </div>
 
-      <Bench state={state} dispatch={dispatch} onInspect={onInspect} highlightField={highlightField} />
-      {inspect && (
-        <UnitCard
-          defId={inspect.defId}
-          star={inspect.star}
-          onClose={() => setInspect(null)}
-          onSell={
-            inspect.loc && (inspect.loc.zone === "bench" || state.phase === "planning")
-              ? () => {
-                  if (inspect.loc) dispatch({ type: "SELL", from: inspect.loc });
-                  setInspect(null);
-                }
-              : undefined
-          }
-        />
-      )}
-      <Shop state={state} dispatch={dispatch} highlightField={highlightField} onInspect={(id) => onInspect(id, 1, null)} />
+      <Bench state={state} dispatch={dispatch} highlightField={highlightField} />
+      <Shop state={state} dispatch={dispatch} highlightField={highlightField} />
       {evolution && <Digivolution key={evolution.id} evolution={evolution} onComplete={completeEvolution} />}
     </main>
   );

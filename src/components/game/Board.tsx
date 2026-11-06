@@ -7,6 +7,7 @@ import type { Action, GameState, Loc } from "@/game/state";
 import { cn } from "@/lib/utils";
 import { Bar, Sprite, Stars } from "./bits";
 import { startUnitDrag } from "./drag";
+import { UnitCard } from "./UnitCard";
 import { AttackProjectile } from './AttackProjectile';
 
 const W = 84;
@@ -42,10 +43,9 @@ interface Props {
   combat: CombatResult | null;
   frame: number;
   highlightField: PokeType | null;
-  onInspect: (defId: number, star: 1 | 2 | 3, loc: Loc | null) => void;
 }
 
-export function Board({ state, dispatch, combat, frame, onInspect, highlightField }: Props) {
+export function Board({ state, dispatch, combat, frame, highlightField }: Props) {
   const [over, setOver] = useState<string | null>(null);
   const plane = useRef<HTMLDivElement>(null);
   const planning = state.phase === "planning";
@@ -207,15 +207,14 @@ export function Board({ state, dispatch, combat, frame, onInspect, highlightFiel
                 translate: lunge ? `${lunge.x}px ${lunge.y}px` : undefined,
               }}
             >
+              <UnitCard defId={u.defId} star={u.star as 1 | 2 | 3} onSell={planning && !u.enemy ? () => dispatch({ type: "SELL", from: { zone: "board", row: u.row - BOARD_ROWS, col: u.col } }) : undefined}>
               <div
+                tabIndex={0}
                 data-board-unit={planning && !u.enemy ? `${u.row - BOARD_ROWS},${u.col}` : undefined}
                 data-highlighted={highlighted}
                 className={cn("owned-unit unit-upright absolute inset-x-0 bottom-1/3 flex cursor-pointer flex-col items-center", planning && "cursor-grab", highlighted && "field-unit-highlight")}
                 draggable={planning}
                 onDragStart={(e) => startUnitDrag(e, { zone: "board", row: u.row - BOARD_ROWS, col: u.col })}
-                title={`${def.names[u.star - 1]} ★${u.star}`}
-                onClick={() => onInspect(u.defId, u.star as 1 | 2 | 3, combat ? null : { zone: "board", row: u.row - BOARD_ROWS, col: u.col })}
-                onContextMenu={(e) => { e.preventDefault(); onInspect(u.defId, u.star as 1 | 2 | 3, combat ? null : { zone: "board", row: u.row - BOARD_ROWS, col: u.col }); }}
               >
                 <Stars n={u.star} />
                 {u.hp != null && (
@@ -231,6 +230,7 @@ export function Board({ state, dispatch, combat, frame, onInspect, highlightFiel
                   )}
                 </div>
               </div>
+              </UnitCard>
             </div>
           );
         })}
