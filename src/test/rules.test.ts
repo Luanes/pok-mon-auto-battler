@@ -60,7 +60,7 @@ describe("determinism", () => {
   });
   it("can't place more units than level", () => {
     let s = newGame(1);
-    s = { ...s, bench: s.bench.map((_, i) => (i < 4 ? { uid: `x${i}`, defId: [4, 7, 1, 25][i], star: 1 as const } : null)) };
+    s = { ...s, level: 3, bench: s.bench.map((_, i) => (i < 4 ? { uid: `x${i}`, defId: [4, 7, 1, 25][i], star: 1 as const } : null)) };
     for (let i = 0; i < 4; i++) s = reducer(s, { type: "MOVE", from: { zone: "bench", i }, to: { zone: "board", row: 0, col: i } });
     expect(s.board).toHaveLength(3);
   });
