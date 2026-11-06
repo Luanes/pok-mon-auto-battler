@@ -72,7 +72,7 @@ export function newGame(seed: number): GameState {
 
 export function botBoard(bot: Bot, botIdx: number, round: number, seed: number): Placed[] {
   const rng = makeRng((seed ^ (botIdx * 99991) ^ (round * 7919)) >>> 0);
-  const level = Math.min(9, START_LEVEL + Math.floor(round / 3));
+  const level = Math.min(9, round < 3 ? round : 2 + Math.floor(round / 3));
   const starChance = Math.min(0.85, Math.max(0, (round - 3) * 0.07 * (0.6 + bot.skill)));
   const threeChance = Math.max(0, (round - 14) * 0.03 * bot.skill);
   const units: Placed[] = [];
