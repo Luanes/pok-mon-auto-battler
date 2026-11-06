@@ -5,10 +5,11 @@ import { DEF_BY_ID, type PokeType } from "@/game/data";
 import {
   REROLL_COST, sellValue, XP_COST, XP_TO_NEXT, cost, SHOP_ODDS, interest, streakBonus, BASE_INCOME,
 } from "@/game/rules";
-import type { Action, GameState, Loc } from "@/game/state";
+import type { Action, GameState } from "@/game/state";
 import { cn } from "@/lib/utils";
 import { readLoc, readShop } from "./Board";
 import { Sprite, Stars, TIER_BG, TIER_BORDER, TypeBadge } from "./bits";
+import { UnitCard } from "./UnitCard";
 import { startUnitDrag } from "./drag";
 export { Synergies } from "./Synergies";
 
@@ -42,7 +43,7 @@ function Row({ name, hp, highlight, fighting }: { name: string; hp: number; high
   );
 }
 
-export function Bench({ state, dispatch, onInspect, highlightField }: { state: GameState; dispatch: Dispatch<Action>; onInspect: (defId: number, star: 1 | 2 | 3, loc: Loc) => void; highlightField: PokeType | null }) {
+export function Bench({ state, dispatch, highlightField }: { state: GameState; dispatch: Dispatch<Action>; highlightField: PokeType | null }) {
   const [over, setOver] = useState<number | null>(null);
   return (
     <div className="flex justify-center gap-1.5">
@@ -67,19 +68,19 @@ export function Bench({ state, dispatch, onInspect, highlightField }: { state: G
           }}
         >
           {u && (
+            <UnitCard defId={u.defId} star={u.star} onSell={() => dispatch({ type: "SELL", from: { zone: "bench", i } })}>
             <div
+              tabIndex={0}
               draggable
               onDragStart={(e) => startUnitDrag(e, { zone: "bench", i })}
               onDragEnd={() => setOver(null)}
-              onClick={() => onInspect(u.defId, u.star, { zone: "bench", i })}
-              onContextMenu={(e) => { e.preventDefault(); onInspect(u.defId, u.star, { zone: "bench", i }); }}
               className={cn("owned-unit flex cursor-grab flex-col items-center", highlightField && DEF_BY_ID.get(u.defId)?.types.includes(highlightField) && "field-unit-highlight")}
               data-highlighted={Boolean(highlightField && DEF_BY_ID.get(u.defId)?.types.includes(highlightField))}
-              title={`${DEF_BY_ID.get(u.defId)?.names[u.star - 1]} ★${u.star}`}
             >
               <Stars n={u.star} />
               <Sprite id={u.defId} star={u.star} size={52} />
             </div>
+            </UnitCard>
           )}
         </div>
       ))}
@@ -87,7 +88,7 @@ export function Bench({ state, dispatch, onInspect, highlightField }: { state: G
   );
 }
 
-export function Shop({ state, dispatch, highlightField, onInspect }: { state: GameState; dispatch: Dispatch<Action>; highlightField: PokeType | null; onInspect: (defId: number) => void }) {
+export function Shop({ state, dispatch, highlightField }: { state: GameState; dispatch: Dispatch<Action>; highlightField: PokeType | null }) {
   const [sellHover, setSellHover] = useState<number | null>(null);
   const fromShop = useRef(false);
   const depth = useRef(0);
@@ -125,13 +126,14 @@ export function Shop({ state, dispatch, highlightField, onInspect }: { state: Ga
       <div className="grid flex-1 grid-cols-5 gap-2">
         {state.shop.map((id, i) => {
           if (id == null) return <div key={i} className="rounded-lg border border-dashed border-border/60" />;
-          const def = DEF_BY_ID.get(id)!;
+          const def = DEF_BY_ID.get(id);
+          if (!def) return null;
           const c = cost(id);
           const afford = state.gold >= c;
           const lit = Boolean(highlightField && def.types.includes(highlightField));
           return (
-            <button
-              key={i}
+            <UnitCard key={`${i}-${id}`} defId={id} star={1}>
+            <Button variant="ghost"
               draggable={afford}
               data-highlighted={lit}
               onDragStart={(e) => {
@@ -143,10 +145,9 @@ export function Shop({ state, dispatch, highlightField, onInspect }: { state: Ga
               }}
               onDragEnd={() => { fromShop.current = false; depth.current = 0; setSellHover(null); }}
               onClick={() => dispatch({ type: "BUY", index: i })}
-              onContextMenu={(e) => { e.preventDefault(); onInspect(id); }}
               aria-disabled={!afford}
               className={cn(
-                "group relative flex flex-col items-center overflow-hidden rounded-lg border-2 bg-secondary p-1.5 text-left transition hover:-translate-y-0.5",
+                "group relative h-auto flex flex-col items-center overflow-hidden rounded-lg border-2 bg-secondary p-1.5 text-left transition hover:-translate-y-0.5",
                 !afford && "opacity-40",
                 TIER_BORDER[c],
                 lit && "field-unit-highlight",
@@ -160,7 +161,8 @@ export function Shop({ state, dispatch, highlightField, onInspect }: { state: Ga
                   <TypeBadge key={t} t={t} className="shop-field-chip" />
                 ))}
               </div>
-            </button>
+            </Button>
+            </UnitCard>
           );
         })}
       </div>
