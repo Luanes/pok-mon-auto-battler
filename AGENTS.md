@@ -16,4 +16,5 @@
 - Combat movement uses deterministic breadth-first search to reachable attack positions. Why: allies must not prevent sideways or backward detours when a route is open.
 - Merges enqueue ordered digivolution events in the reducer; the UI acknowledges each event after its presentation. Why: chained upgrades must show every evolution without delaying or changing game rules.
 - Field presentation lives in a dedicated Synergies component and reads existing rule tiers without changing them; portaled details escape the clipped game panels.
+- UnitCard wraps each Digimon with shared, portaled hover details; evolution previews stay local and dragging closes the popover. Why: shop, bench, and tilted board share one compact inspection experience without blocking purchases or drops.
 - Owned field highlights are shared through Game; board drops resolve projected tile centers or occupied sprite locations, and all owned-unit drags use a transparent canvas preview. Why: tilted presentation must not block reducer swaps or contaminate the drag image.
