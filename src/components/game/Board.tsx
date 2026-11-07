@@ -197,7 +197,7 @@ export function Board({ state, dispatch, combat, frame, highlightField }: Props)
           if (!def) return null;
           const highlighted = !u.enemy && Boolean(highlightField && def.types.includes(highlightField));
           const lunge = lunges.get(u.uid);
-          const size = 58 + u.star * 8;
+          const size = 82;
           return (
             <div
               key={u.uid}

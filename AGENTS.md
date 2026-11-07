@@ -18,3 +18,4 @@
 - Field presentation lives in a dedicated Synergies component and reads existing rule tiers without changing them; portaled details escape the clipped game panels.
 - UnitCard wraps each Digimon with shared, portaled hover details; evolution previews stay local and dragging closes the popover. Why: shop, bench, and tilted board share one compact inspection experience without blocking purchases or drops.
 - Owned field highlights are shared through Game; board drops resolve projected tile centers or occupied sprite locations, and all owned-unit drags use a transparent canvas preview. Why: tilted presentation must not block reducer swaps or contaminate the drag image.
+- Sprite presentation uses shared per-form sizes and all-frame alpha bounds inside fixed frames; never scale creatures by stars alone. Why: transparent GIF padding must not invert creature proportions or shift interaction targets.
