@@ -1,5 +1,6 @@
 import { DEF_BY_ID, spriteUrl, TYPE_LABEL, type PokeType } from "@/game/data";
 import { cn } from "@/lib/utils";
+import { spriteGeometry } from "./sprite-sizing";
 
 export const TYPE_BG: Record<PokeType, string> = {
   roar: "bg-type-roar",
@@ -53,13 +54,15 @@ export function Stars({ n }: { n: number }) {
 export function Sprite({ id, star = 1, size = 64, className }: { id: number; star?: number; size?: number; className?: string }) {
   const def = DEF_BY_ID.get(id);
   return (
+    <span className="pointer-events-none relative block shrink-0" style={{ width: size, height: size }}>
     <img
       src={spriteUrl(id, star)}
       alt={def ? def.names[star - 1] : "Digimon"}
       draggable={false}
-      className={cn("sprite pointer-events-none select-none object-contain", className)}
-      style={{ width: size, height: size }}
+      className={cn("sprite pointer-events-none absolute max-w-none select-none", className)}
+      style={spriteGeometry(id, star, size)}
     />
+    </span>
   );
 }
 

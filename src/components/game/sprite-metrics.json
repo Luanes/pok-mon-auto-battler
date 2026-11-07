@@ -1,0 +1,1562 @@
+{
+  "champion/Airdramon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 22,
+    "top": 8,
+    "right": 134,
+    "bottom": 129
+  },
+  "champion/Angemon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 24,
+    "top": 9,
+    "right": 120,
+    "bottom": 141
+  },
+  "champion/Ankylomon.gif": {
+    "width": 128,
+    "height": 120,
+    "left": 7,
+    "top": 16,
+    "right": 114,
+    "bottom": 99
+  },
+  "champion/Aquilamon.gif": {
+    "width": 150,
+    "height": 110,
+    "left": 11,
+    "top": 1,
+    "right": 138,
+    "bottom": 106
+  },
+  "champion/Bakemon.gif": {
+    "width": 77,
+    "height": 75,
+    "left": 13,
+    "top": 16,
+    "right": 65,
+    "bottom": 67
+  },
+  "champion/Birdramon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 10,
+    "top": 1,
+    "right": 130,
+    "bottom": 145
+  },
+  "champion/Centarumon.gif": {
+    "width": 80,
+    "height": 118,
+    "left": 0,
+    "top": 0,
+    "right": 80,
+    "bottom": 118
+  },
+  "champion/Chrysalimon.gif": {
+    "width": 87,
+    "height": 84,
+    "left": 0,
+    "top": 0,
+    "right": 87,
+    "bottom": 84
+  },
+  "champion/Clockmon.gif": {
+    "width": 120,
+    "height": 109,
+    "left": 0,
+    "top": 0,
+    "right": 120,
+    "bottom": 109
+  },
+  "champion/DarkTyrannomon.gif": {
+    "width": 126,
+    "height": 118,
+    "left": 0,
+    "top": 0,
+    "right": 126,
+    "bottom": 118
+  },
+  "champion/Deputymon.gif": {
+    "width": 99,
+    "height": 100,
+    "left": 0,
+    "top": 0,
+    "right": 99,
+    "bottom": 100
+  },
+  "champion/Devidramon.gif": {
+    "width": 99,
+    "height": 108,
+    "left": 0,
+    "top": 0,
+    "right": 99,
+    "bottom": 108
+  },
+  "champion/Devimon.gif": {
+    "width": 81,
+    "height": 131,
+    "left": 0,
+    "top": 0,
+    "right": 81,
+    "bottom": 131
+  },
+  "champion/Diatrymon.gif": {
+    "width": 148,
+    "height": 143,
+    "left": 5,
+    "top": 0,
+    "right": 144,
+    "bottom": 130
+  },
+  "champion/Dokugumon.gif": {
+    "width": 99,
+    "height": 67,
+    "left": 0,
+    "top": 0,
+    "right": 99,
+    "bottom": 67
+  },
+  "champion/Dolphmon.gif": {
+    "width": 55,
+    "height": 78,
+    "left": 0,
+    "top": 0,
+    "right": 55,
+    "bottom": 78
+  },
+  "champion/Dorugamon.gif": {
+    "width": 89,
+    "height": 119,
+    "left": 0,
+    "top": 0,
+    "right": 89,
+    "bottom": 119
+  },
+  "champion/Ebidramon.gif": {
+    "width": 126,
+    "height": 145,
+    "left": 0,
+    "top": 0,
+    "right": 126,
+    "bottom": 145
+  },
+  "champion/Evilmon.gif": {
+    "width": 78,
+    "height": 77,
+    "left": 0,
+    "top": 0,
+    "right": 78,
+    "bottom": 77
+  },
+  "champion/Firamon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 16,
+    "top": 14,
+    "right": 137,
+    "bottom": 133
+  },
+  "champion/FlareLizardmon.gif": {
+    "width": 85,
+    "height": 93,
+    "left": 0,
+    "top": 0,
+    "right": 85,
+    "bottom": 93
+  },
+  "champion/Frigimon.gif": {
+    "width": 53,
+    "height": 77,
+    "left": 0,
+    "top": 0,
+    "right": 53,
+    "bottom": 77
+  },
+  "champion/Galgomon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 16,
+    "top": 28,
+    "right": 132,
+    "bottom": 118
+  },
+  "champion/Gaogamon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 3,
+    "top": 0,
+    "right": 150,
+    "bottom": 150
+  },
+  "champion/Garurumon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 27,
+    "top": 23,
+    "right": 122,
+    "bottom": 123
+  },
+  "champion/Gekomon.gif": {
+    "width": 59,
+    "height": 84,
+    "left": 0,
+    "top": 0,
+    "right": 59,
+    "bottom": 84
+  },
+  "champion/Geremon.gif": {
+    "width": 56,
+    "height": 73,
+    "left": 0,
+    "top": 0,
+    "right": 56,
+    "bottom": 73
+  },
+  "champion/Gesomon.gif": {
+    "width": 120,
+    "height": 102,
+    "left": 0,
+    "top": 0,
+    "right": 120,
+    "bottom": 102
+  },
+  "champion/Greymon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 25,
+    "top": 16,
+    "right": 129,
+    "bottom": 131
+  },
+  "champion/Growlmon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 34,
+    "top": 24,
+    "right": 116,
+    "bottom": 124
+  },
+  "champion/Guadromon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 21,
+    "top": 25,
+    "right": 129,
+    "bottom": 122
+  },
+  "champion/Gwappamon.gif": {
+    "width": 74,
+    "height": 106,
+    "left": 0,
+    "top": 0,
+    "right": 74,
+    "bottom": 106
+  },
+  "champion/IceDevimon.gif": {
+    "width": 81,
+    "height": 131,
+    "left": 0,
+    "top": 0,
+    "right": 81,
+    "bottom": 131
+  },
+  "champion/Icemon.gif": {
+    "width": 37,
+    "height": 61,
+    "left": 0,
+    "top": 0,
+    "right": 37,
+    "bottom": 61
+  },
+  "champion/Ikkakumon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 21,
+    "top": 6,
+    "right": 128,
+    "bottom": 129
+  },
+  "champion/Kabuterimon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 20,
+    "top": 5,
+    "right": 128,
+    "bottom": 131
+  },
+  "champion/Kokatorimon.gif": {
+    "width": 69,
+    "height": 95,
+    "left": 0,
+    "top": 0,
+    "right": 69,
+    "bottom": 95
+  },
+  "champion/Kuwagamon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 5,
+    "top": 19,
+    "right": 145,
+    "bottom": 130
+  },
+  "champion/Kyubimon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 14,
+    "top": 19,
+    "right": 135,
+    "bottom": 129
+  },
+  "champion/Lekismon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 31,
+    "top": 10,
+    "right": 113,
+    "bottom": 140
+  },
+  "champion/Leomon.gif": {
+    "width": 81,
+    "height": 108,
+    "left": 0,
+    "top": 0,
+    "right": 81,
+    "bottom": 108
+  },
+  "champion/Mechanorimon.gif": {
+    "width": 117,
+    "height": 116,
+    "left": 0,
+    "top": 0,
+    "right": 117,
+    "bottom": 116
+  },
+  "champion/MoriShellmon.gif": {
+    "width": 113,
+    "height": 100,
+    "left": 0,
+    "top": 0,
+    "right": 113,
+    "bottom": 100
+  },
+  "champion/Nanimon.gif": {
+    "width": 56,
+    "height": 57,
+    "left": 0,
+    "top": 0,
+    "right": 56,
+    "bottom": 57
+  },
+  "champion/Numemon.gif": {
+    "width": 56,
+    "height": 73,
+    "left": 0,
+    "top": 0,
+    "right": 56,
+    "bottom": 73
+  },
+  "champion/Octomon.gif": {
+    "width": 97,
+    "height": 84,
+    "left": 0,
+    "top": 0,
+    "right": 97,
+    "bottom": 84
+  },
+  "champion/Ogremon.gif": {
+    "width": 100,
+    "height": 99,
+    "left": 0,
+    "top": 0,
+    "right": 100,
+    "bottom": 99
+  },
+  "champion/Raremon.gif": {
+    "width": 120,
+    "height": 107,
+    "left": 0,
+    "top": 0,
+    "right": 120,
+    "bottom": 107
+  },
+  "champion/Seadramon.gif": {
+    "width": 78,
+    "height": 79,
+    "left": 0,
+    "top": 0,
+    "right": 78,
+    "bottom": 79
+  },
+  "champion/Shellmon.gif": {
+    "width": 113,
+    "height": 100,
+    "left": 0,
+    "top": 0,
+    "right": 113,
+    "bottom": 100
+  },
+  "champion/Snimon.gif": {
+    "width": 125,
+    "height": 96,
+    "left": 0,
+    "top": 0,
+    "right": 125,
+    "bottom": 96
+  },
+  "champion/Starmon.gif": {
+    "width": 69,
+    "height": 82,
+    "left": 0,
+    "top": 0,
+    "right": 69,
+    "bottom": 82
+  },
+  "champion/Stingmon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 21,
+    "top": 16,
+    "right": 126,
+    "bottom": 131
+  },
+  "champion/Sukamon.gif": {
+    "width": 104,
+    "height": 99,
+    "left": 0,
+    "top": 0,
+    "right": 104,
+    "bottom": 99
+  },
+  "champion/Sunflowmon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 11,
+    "top": 13,
+    "right": 133,
+    "bottom": 130
+  },
+  "champion/Tailmon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 44,
+    "top": 38,
+    "right": 101,
+    "bottom": 110
+  },
+  "champion/Thundermon.gif": {
+    "width": 54,
+    "height": 49,
+    "left": 0,
+    "top": 0,
+    "right": 54,
+    "bottom": 49
+  },
+  "champion/Togemon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 26,
+    "top": 15,
+    "right": 123,
+    "bottom": 134
+  },
+  "champion/Tortomon.gif": {
+    "width": 115,
+    "height": 76,
+    "left": 0,
+    "top": 0,
+    "right": 115,
+    "bottom": 76
+  },
+  "champion/Unimon.gif": {
+    "width": 89,
+    "height": 119,
+    "left": 0,
+    "top": 0,
+    "right": 89,
+    "bottom": 119
+  },
+  "champion/V-Dramon.gif": {
+    "width": 98,
+    "height": 114,
+    "left": 0,
+    "top": 0,
+    "right": 98,
+    "bottom": 114
+  },
+  "champion/Veggiemon.gif": {
+    "width": 86,
+    "height": 69,
+    "left": 0,
+    "top": 0,
+    "right": 86,
+    "bottom": 69
+  },
+  "champion/Wendimon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 22,
+    "top": 17,
+    "right": 127,
+    "bottom": 127
+  },
+  "champion/Wizarmon.gif": {
+    "width": 106,
+    "height": 100,
+    "left": 0,
+    "top": 0,
+    "right": 106,
+    "bottom": 100
+  },
+  "champion/Woodmon.gif": {
+    "width": 95,
+    "height": 84,
+    "left": 0,
+    "top": 0,
+    "right": 95,
+    "bottom": 84
+  },
+  "champion/tyranomon.gif": {
+    "width": 125,
+    "height": 125,
+    "left": 8,
+    "top": 15,
+    "right": 101,
+    "bottom": 116
+  },
+  "in-training/Chibomon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 32,
+    "top": 30,
+    "right": 66,
+    "bottom": 64
+  },
+  "in-training/Chocomon.gif": {
+    "width": 34,
+    "height": 44,
+    "left": 0,
+    "top": 0,
+    "right": 34,
+    "bottom": 44
+  },
+  "in-training/Dorimon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 27,
+    "top": 32,
+    "right": 65,
+    "bottom": 67
+  },
+  "in-training/Gigimon.gif": {
+    "width": 60,
+    "height": 50,
+    "left": 4,
+    "top": 0,
+    "right": 57,
+    "bottom": 48
+  },
+  "in-training/Gumymon.gif": {
+    "width": 34,
+    "height": 43,
+    "left": 0,
+    "top": 0,
+    "right": 34,
+    "bottom": 43
+  },
+  "in-training/Koromon.gif": {
+    "width": 40,
+    "height": 31,
+    "left": 0,
+    "top": 0,
+    "right": 40,
+    "bottom": 31
+  },
+  "in-training/Minomon.gif": {
+    "width": 33,
+    "height": 62,
+    "left": 0,
+    "top": 0,
+    "right": 33,
+    "bottom": 62
+  },
+  "in-training/Moonmon.gif": {
+    "width": 27,
+    "height": 54,
+    "left": 0,
+    "top": 0,
+    "right": 27,
+    "bottom": 54
+  },
+  "in-training/Puttimon.gif": {
+    "width": 43,
+    "height": 35,
+    "left": 0,
+    "top": 0,
+    "right": 43,
+    "bottom": 35
+  },
+  "in-training/Sunmon.gif": {
+    "width": 37,
+    "height": 59,
+    "left": 0,
+    "top": 0,
+    "right": 37,
+    "bottom": 59
+  },
+  "in-training/Tanemon.gif": {
+    "width": 43,
+    "height": 42,
+    "left": 0,
+    "top": 0,
+    "right": 43,
+    "bottom": 42
+  },
+  "in-training/Tokomon.gif": {
+    "width": 45,
+    "height": 43,
+    "left": 0,
+    "top": 0,
+    "right": 45,
+    "bottom": 43
+  },
+  "in-training/Tsunomon.gif": {
+    "width": 31,
+    "height": 51,
+    "left": 0,
+    "top": 0,
+    "right": 31,
+    "bottom": 51
+  },
+  "in-training/Wanyamon.gif": {
+    "width": 80,
+    "height": 80,
+    "left": 17,
+    "top": 17,
+    "right": 64,
+    "bottom": 64
+  },
+  "mega/Armageddemon.gif": {
+    "width": 200,
+    "height": 200,
+    "left": 8,
+    "top": 33,
+    "right": 191,
+    "bottom": 168
+  },
+  "mega/Cannondramon.gif": {
+    "width": 160,
+    "height": 131,
+    "left": 0,
+    "top": 0,
+    "right": 160,
+    "bottom": 131
+  },
+  "mega/Eaglemon.gif": {
+    "width": 107,
+    "height": 99,
+    "left": 0,
+    "top": 0,
+    "right": 107,
+    "bottom": 99
+  },
+  "mega/Ebemon.gif": {
+    "width": 81,
+    "height": 96,
+    "left": 0,
+    "top": 0,
+    "right": 81,
+    "bottom": 96
+  },
+  "mega/Imperialdramon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 16,
+    "top": 6,
+    "right": 134,
+    "bottom": 140
+  },
+  "mega/ImperialdramonFighter.gif": {
+    "width": 170,
+    "height": 170,
+    "left": 24,
+    "top": 10,
+    "right": 141,
+    "bottom": 158
+  },
+  "mega/Jijimon.gif": {
+    "width": 95,
+    "height": 92,
+    "left": 7,
+    "top": 3,
+    "right": 73,
+    "bottom": 73
+  },
+  "mega/JumboGamemon.gif": {
+    "width": 180,
+    "height": 180,
+    "left": 24,
+    "top": 2,
+    "right": 152,
+    "bottom": 173
+  },
+  "mega/Lampmon.gif": {
+    "width": 110,
+    "height": 128,
+    "left": 0,
+    "top": 0,
+    "right": 110,
+    "bottom": 128
+  },
+  "mega/Lilithmon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 23,
+    "top": 3,
+    "right": 126,
+    "bottom": 147
+  },
+  "mega/Machinedramon.gif": {
+    "width": 119,
+    "height": 142,
+    "left": 0,
+    "top": 0,
+    "right": 119,
+    "bottom": 142
+  },
+  "mega/MetalEtemon.gif": {
+    "width": 84,
+    "height": 108,
+    "left": 0,
+    "top": 0,
+    "right": 84,
+    "bottom": 108
+  },
+  "mega/Neptunmon.gif": {
+    "width": 143,
+    "height": 164,
+    "left": 7,
+    "top": 4,
+    "right": 137,
+    "bottom": 154
+  },
+  "mega/Ophanimon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 22,
+    "top": 11,
+    "right": 117,
+    "bottom": 138
+  },
+  "mega/Parasimon.gif": {
+    "width": 166,
+    "height": 131,
+    "left": 6,
+    "top": 11,
+    "right": 134,
+    "bottom": 110
+  },
+  "mega/Pharaohmon.gif": {
+    "width": 86,
+    "height": 137,
+    "left": 0,
+    "top": 0,
+    "right": 86,
+    "bottom": 137
+  },
+  "mega/Piedmon.gif": {
+    "width": 85,
+    "height": 142,
+    "left": 1,
+    "top": 2,
+    "right": 83,
+    "bottom": 134
+  },
+  "mega/Plesiomon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 11,
+    "top": 18,
+    "right": 138,
+    "bottom": 132
+  },
+  "mega/Pukumon.gif": {
+    "width": 119,
+    "height": 115,
+    "left": 0,
+    "top": 0,
+    "right": 119,
+    "bottom": 115
+  },
+  "mega/Puppetmon.gif": {
+    "width": 112,
+    "height": 109,
+    "left": 0,
+    "top": 0,
+    "right": 112,
+    "bottom": 109
+  },
+  "mega/SaberLeomon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 19,
+    "top": 11,
+    "right": 139,
+    "bottom": 124
+  },
+  "mega/SkullMammon.gif": {
+    "width": 125,
+    "height": 148,
+    "left": 0,
+    "top": 0,
+    "right": 125,
+    "bottom": 148
+  },
+  "mega/VenomMyotismon.gif": {
+    "width": 118,
+    "height": 160,
+    "left": 0,
+    "top": 0,
+    "right": 118,
+    "bottom": 160
+  },
+  "mega/Zanbamon.gif": {
+    "width": 110,
+    "height": 112,
+    "left": 0,
+    "top": 0,
+    "right": 110,
+    "bottom": 112
+  },
+  "rookie/Agumon.gif": {
+    "width": 60,
+    "height": 75,
+    "left": 3,
+    "top": 2,
+    "right": 58,
+    "bottom": 74
+  },
+  "rookie/Armademon.gif": {
+    "width": 80,
+    "height": 65,
+    "left": 8,
+    "top": 5,
+    "right": 75,
+    "bottom": 62
+  },
+  "rookie/Bakumon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 28,
+    "top": 20,
+    "right": 71,
+    "bottom": 80
+  },
+  "rookie/Betamon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 17,
+    "top": 23,
+    "right": 78,
+    "bottom": 77
+  },
+  "rookie/Biyomon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 14,
+    "top": 16,
+    "right": 86,
+    "bottom": 84
+  },
+  "rookie/Candmon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 20,
+    "top": 20,
+    "right": 73,
+    "bottom": 80
+  },
+  "rookie/Coronamon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 28,
+    "top": 9,
+    "right": 72,
+    "bottom": 87
+  },
+  "rookie/Dokunemon.gif": {
+    "width": 55,
+    "height": 68,
+    "left": 0,
+    "top": 0,
+    "right": 55,
+    "bottom": 68
+  },
+  "rookie/Dorumon.gif": {
+    "width": 56,
+    "height": 82,
+    "left": 0,
+    "top": 0,
+    "right": 56,
+    "bottom": 82
+  },
+  "rookie/Floramon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 12,
+    "top": 15,
+    "right": 86,
+    "bottom": 83
+  },
+  "rookie/Gabumon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 19,
+    "top": 11,
+    "right": 77,
+    "bottom": 90
+  },
+  "rookie/Ganimon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 17,
+    "top": 32,
+    "right": 83,
+    "bottom": 74
+  },
+  "rookie/Gaomon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 23,
+    "top": 12,
+    "right": 85,
+    "bottom": 83
+  },
+  "rookie/Gizamon.gif": {
+    "width": 62,
+    "height": 71,
+    "left": 0,
+    "top": 0,
+    "right": 62,
+    "bottom": 71
+  },
+  "rookie/Gomamon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 23,
+    "top": 22,
+    "right": 77,
+    "bottom": 76
+  },
+  "rookie/Gotsumon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 31,
+    "top": 19,
+    "right": 68,
+    "bottom": 80
+  },
+  "rookie/Guilmon.gif": {
+    "width": 61,
+    "height": 76,
+    "left": 0,
+    "top": 0,
+    "right": 61,
+    "bottom": 76
+  },
+  "rookie/Hagurumon.gif": {
+    "width": 72,
+    "height": 47,
+    "left": 0,
+    "top": 0,
+    "right": 72,
+    "bottom": 47
+  },
+  "rookie/Hawkmon.gif": {
+    "width": 90,
+    "height": 80,
+    "left": 3,
+    "top": 4,
+    "right": 89,
+    "bottom": 79
+  },
+  "rookie/Impmon.gif": {
+    "width": 60,
+    "height": 70,
+    "left": 10,
+    "top": 3,
+    "right": 55,
+    "bottom": 66
+  },
+  "rookie/Keramon.gif": {
+    "width": 130,
+    "height": 130,
+    "left": 29,
+    "top": 16,
+    "right": 101,
+    "bottom": 114
+  },
+  "rookie/Kunemon.gif": {
+    "width": 55,
+    "height": 68,
+    "left": 0,
+    "top": 0,
+    "right": 55,
+    "bottom": 68
+  },
+  "rookie/Lopmon.gif": {
+    "width": 75,
+    "height": 55,
+    "left": 7,
+    "top": 5,
+    "right": 69,
+    "bottom": 51
+  },
+  "rookie/Lunamon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 22,
+    "top": 14,
+    "right": 77,
+    "bottom": 82
+  },
+  "rookie/Monodramon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 18,
+    "top": 11,
+    "right": 89,
+    "bottom": 87
+  },
+  "rookie/Muchomon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 17,
+    "top": 21,
+    "right": 80,
+    "bottom": 78
+  },
+  "rookie/Mushmon.gif": {
+    "width": 63,
+    "height": 60,
+    "left": 0,
+    "top": 0,
+    "right": 63,
+    "bottom": 60
+  },
+  "rookie/Otamamon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 22,
+    "top": 18,
+    "right": 78,
+    "bottom": 77
+  },
+  "rookie/Palmon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 27,
+    "top": 17,
+    "right": 73,
+    "bottom": 80
+  },
+  "rookie/Patamon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 17,
+    "top": 24,
+    "right": 81,
+    "bottom": 75
+  },
+  "rookie/Penmon.gif": {
+    "width": 63,
+    "height": 57,
+    "left": 0,
+    "top": 0,
+    "right": 63,
+    "bottom": 57
+  },
+  "rookie/PicoDevimon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 8,
+    "top": 19,
+    "right": 82,
+    "bottom": 80
+  },
+  "rookie/Plotmon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 30,
+    "top": 29,
+    "right": 70,
+    "bottom": 69
+  },
+  "rookie/Raramon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 24,
+    "top": 14,
+    "right": 72,
+    "bottom": 82
+  },
+  "rookie/Renamon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 26,
+    "top": 8,
+    "right": 78,
+    "bottom": 89
+  },
+  "rookie/Shakomon.gif": {
+    "width": 45,
+    "height": 53,
+    "left": 0,
+    "top": 0,
+    "right": 45,
+    "bottom": 53
+  },
+  "rookie/SnowGoblimon.gif": {
+    "width": 69,
+    "height": 85,
+    "left": 0,
+    "top": 0,
+    "right": 69,
+    "bottom": 85
+  },
+  "rookie/Tentomon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 16,
+    "top": 20,
+    "right": 81,
+    "bottom": 82
+  },
+  "rookie/Terriermon.gif": {
+    "width": 75,
+    "height": 55,
+    "left": 5,
+    "top": 2,
+    "right": 71,
+    "bottom": 47
+  },
+  "rookie/V-mon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 22,
+    "top": 13,
+    "right": 76,
+    "bottom": 87
+  },
+  "rookie/Wormmon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 7,
+    "top": 27,
+    "right": 92,
+    "bottom": 72
+  },
+  "ultimate/AlturKabuterimonRed.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 14,
+    "top": 12,
+    "right": 135,
+    "bottom": 136
+  },
+  "ultimate/Andromon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 37,
+    "top": 14,
+    "right": 103,
+    "bottom": 134
+  },
+  "ultimate/Arachnemon.gif": {
+    "width": 117,
+    "height": 110,
+    "left": 0,
+    "top": 0,
+    "right": 117,
+    "bottom": 110
+  },
+  "ultimate/Blossomon.gif": {
+    "width": 130,
+    "height": 97,
+    "left": 0,
+    "top": 0,
+    "right": 130,
+    "bottom": 97
+  },
+  "ultimate/Brachiomon.gif": {
+    "width": 107,
+    "height": 209,
+    "left": 0,
+    "top": 0,
+    "right": 107,
+    "bottom": 209
+  },
+  "ultimate/Cherrymon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 26,
+    "top": 13,
+    "right": 123,
+    "bottom": 137
+  },
+  "ultimate/Cyberdramon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 29,
+    "top": 14,
+    "right": 120,
+    "bottom": 136
+  },
+  "ultimate/Digitamamon.gif": {
+    "width": 53,
+    "height": 71,
+    "left": 0,
+    "top": 0,
+    "right": 53,
+    "bottom": 71
+  },
+  "ultimate/Dragomon.gif": {
+    "width": 84,
+    "height": 114,
+    "left": 0,
+    "top": 0,
+    "right": 84,
+    "bottom": 114
+  },
+  "ultimate/Etemon.gif": {
+    "width": 67,
+    "height": 99,
+    "left": 0,
+    "top": 0,
+    "right": 67,
+    "bottom": 99
+  },
+  "ultimate/Garbagemon.gif": {
+    "width": 100,
+    "height": 100,
+    "left": 16,
+    "top": 4,
+    "right": 83,
+    "bottom": 92
+  },
+  "ultimate/Garudamon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 19,
+    "top": 16,
+    "right": 122,
+    "bottom": 129
+  },
+  "ultimate/Giromon.gif": {
+    "width": 55,
+    "height": 59,
+    "left": 0,
+    "top": 0,
+    "right": 55,
+    "bottom": 59
+  },
+  "ultimate/GrappLeomon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 30,
+    "top": 11,
+    "right": 119,
+    "bottom": 138
+  },
+  "ultimate/Infermon.gif": {
+    "width": 112,
+    "height": 93,
+    "left": 0,
+    "top": 0,
+    "right": 112,
+    "bottom": 93
+  },
+  "ultimate/Kongoumon.gif": {
+    "width": 102,
+    "height": 111,
+    "left": 0,
+    "top": 0,
+    "right": 102,
+    "bottom": 111
+  },
+  "ultimate/LadyDevimon.gif": {
+    "width": 80,
+    "height": 126,
+    "left": 0,
+    "top": 0,
+    "right": 80,
+    "bottom": 126
+  },
+  "ultimate/Lilamon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 36,
+    "top": 8,
+    "right": 110,
+    "bottom": 141
+  },
+  "ultimate/Mamemon.gif": {
+    "width": 52,
+    "height": 40,
+    "left": 0,
+    "top": 0,
+    "right": 52,
+    "bottom": 40
+  },
+  "ultimate/Mammothmon.gif": {
+    "width": 126,
+    "height": 125,
+    "left": 0,
+    "top": 0,
+    "right": 126,
+    "bottom": 125
+  },
+  "ultimate/Marinedevimon.gif": {
+    "width": 92,
+    "height": 126,
+    "left": 0,
+    "top": 0,
+    "right": 92,
+    "bottom": 126
+  },
+  "ultimate/MegaSeadramon.gif": {
+    "width": 117,
+    "height": 101,
+    "left": 0,
+    "top": 0,
+    "right": 117,
+    "bottom": 101
+  },
+  "ultimate/Megadramon.gif": {
+    "width": 132,
+    "height": 142,
+    "left": 0,
+    "top": 0,
+    "right": 132,
+    "bottom": 142
+  },
+  "ultimate/MetalMamemon.gif": {
+    "width": 75,
+    "height": 46,
+    "left": 0,
+    "top": 0,
+    "right": 75,
+    "bottom": 46
+  },
+  "ultimate/Meteormon.gif": {
+    "width": 63,
+    "height": 73,
+    "left": 6,
+    "top": 0,
+    "right": 43,
+    "bottom": 61
+  },
+  "ultimate/Mummymon.gif": {
+    "width": 64,
+    "height": 110,
+    "left": 0,
+    "top": 0,
+    "right": 64,
+    "bottom": 110
+  },
+  "ultimate/Nanomon.gif": {
+    "width": 94,
+    "height": 46,
+    "left": 0,
+    "top": 0,
+    "right": 94,
+    "bottom": 46
+  },
+  "ultimate/Okuwamon.gif": {
+    "width": 119,
+    "height": 112,
+    "left": 0,
+    "top": 0,
+    "right": 119,
+    "bottom": 112
+  },
+  "ultimate/Paildramon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 16,
+    "top": 23,
+    "right": 136,
+    "bottom": 130
+  },
+  "ultimate/Pandamon.gif": {
+    "width": 88,
+    "height": 103,
+    "left": 0,
+    "top": 0,
+    "right": 88,
+    "bottom": 103
+  },
+  "ultimate/Parrotmon.gif": {
+    "width": 109,
+    "height": 109,
+    "left": 13,
+    "top": 3,
+    "right": 104,
+    "bottom": 107
+  },
+  "ultimate/Phantomon.gif": {
+    "width": 60,
+    "height": 77,
+    "left": 0,
+    "top": 0,
+    "right": 60,
+    "bottom": 77
+  },
+  "ultimate/Pipismon.gif": {
+    "width": 110,
+    "height": 87,
+    "left": 0,
+    "top": 0,
+    "right": 110,
+    "bottom": 87
+  },
+  "ultimate/Piximon.gif": {
+    "width": 96,
+    "height": 89,
+    "left": 0,
+    "top": 0,
+    "right": 96,
+    "bottom": 89
+  },
+  "ultimate/Scorpiomon.gif": {
+    "width": 117,
+    "height": 99,
+    "left": 0,
+    "top": 0,
+    "right": 117,
+    "bottom": 99
+  },
+  "ultimate/Shakkoumon.gif": {
+    "width": 170,
+    "height": 170,
+    "left": 24,
+    "top": 8,
+    "right": 144,
+    "bottom": 161
+  },
+  "ultimate/Shaujingmon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 16,
+    "top": 19,
+    "right": 134,
+    "bottom": 133
+  },
+  "ultimate/ShogunGekomon.gif": {
+    "width": 150,
+    "height": 154,
+    "left": 0,
+    "top": 0,
+    "right": 150,
+    "bottom": 154
+  },
+  "ultimate/Silphymon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 33,
+    "top": 23,
+    "right": 119,
+    "bottom": 125
+  },
+  "ultimate/Sinduramon.gif": {
+    "width": 120,
+    "height": 111,
+    "left": 0,
+    "top": 0,
+    "right": 120,
+    "bottom": 111
+  },
+  "ultimate/SkullGreymon.gif": {
+    "width": 152,
+    "height": 113,
+    "left": 0,
+    "top": 0,
+    "right": 152,
+    "bottom": 113
+  },
+  "ultimate/SuperStarmon.gif": {
+    "width": 66,
+    "height": 86,
+    "left": 0,
+    "top": 0,
+    "right": 66,
+    "bottom": 86
+  },
+  "ultimate/Taomon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 32,
+    "top": 26,
+    "right": 116,
+    "bottom": 122
+  },
+  "ultimate/Triceramon.gif": {
+    "width": 91,
+    "height": 102,
+    "left": 0,
+    "top": 0,
+    "right": 91,
+    "bottom": 102
+  },
+  "ultimate/Vademon.gif": {
+    "width": 54,
+    "height": 81,
+    "left": 0,
+    "top": 0,
+    "right": 54,
+    "bottom": 81
+  },
+  "ultimate/Vajramon.gif": {
+    "width": 109,
+    "height": 159,
+    "left": 0,
+    "top": 0,
+    "right": 109,
+    "bottom": 159
+  },
+  "ultimate/Vamdemon.gif": {
+    "width": 86,
+    "height": 132,
+    "left": 0,
+    "top": 0,
+    "right": 86,
+    "bottom": 132
+  },
+  "ultimate/Volcamon.gif": {
+    "width": 89,
+    "height": 131,
+    "left": 0,
+    "top": 0,
+    "right": 89,
+    "bottom": 131
+  },
+  "ultimate/Whamon.gif": {
+    "width": 120,
+    "height": 142,
+    "left": 0,
+    "top": 0,
+    "right": 120,
+    "bottom": 142
+  },
+  "ultimate/Zudomon.gif": {
+    "width": 150,
+    "height": 150,
+    "left": 19,
+    "top": 20,
+    "right": 130,
+    "bottom": 129
+  }
+}
