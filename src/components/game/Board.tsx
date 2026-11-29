@@ -5,19 +5,23 @@ import { missionBoard } from "@/game/missions";
 import { BOARD_COLS, BOARD_ROWS } from "@/game/rules";
 import type { Action, GameState, Loc } from "@/game/state";
 import { cn } from "@/lib/utils";
-import { Bar, Sprite, Stars } from "./bits";
+import { Bar, Sprite } from "./bits";
 import { spriteHitBox } from "./sprite-sizing";
 import { startUnitDrag } from "./drag";
 import { UnitCard } from "./UnitCard";
 import { SpellLayer } from "./SpellLayer";
 import { useImpactHold } from "./impact-hold";
 
-const NAT_W = 84;
-const NAT_ROW = 64;
-const NAT_H = 80;
+const NAT_W = 90;
+const NAT_ROW = 69;
+const NAT_H = 86;
+/** Sprite frame at full scale, kept in proportion with the tile. */
+const SPRITE_FRAME = 88;
 /** Share of the upright grid that the 46° tilt lifts above or below the visible field. */
 const TILT_TOP = 0.22;
 const TILT_BOTTOM = 0.08;
+/** Extra downward shift so the tilted board sits in the middle of the play area. */
+const BOARD_DROP = 56;
 
 function pos(row: number, col: number, w: number, rowStep: number) {
   return { left: col * w + (row % 2 ? w / 2 : 0), top: row * rowStep };
@@ -47,9 +51,19 @@ interface Props {
   combat: CombatResult | null;
   frame: number;
   highlightField: PokeType | null;
+  highlightLine: number | null;
+  onHighlightLine: (id: number | null) => void;
 }
 
-export function Board({ state, dispatch, combat, frame, highlightField }: Props) {
+export function Board({
+  state,
+  dispatch,
+  combat,
+  frame,
+  highlightField,
+  highlightLine,
+  onHighlightLine,
+}: Props) {
   const [over, setOver] = useState<string | null>(null);
   const [scale, setScale] = useState(1);
   const plane = useRef<HTMLDivElement>(null);
@@ -68,7 +82,7 @@ export function Board({ state, dispatch, combat, frame, highlightField }: Props)
       const rect = el.getBoundingClientRect();
       const natW = BOARD_COLS * NAT_W + NAT_W / 2;
       const natH = (GRID_ROWS - 1) * NAT_ROW + NAT_H;
-      const visualH = natH * (1 - TILT_TOP - TILT_BOTTOM) + 36;
+      const visualH = natH * (1 - TILT_TOP - TILT_BOTTOM) + 36 + BOARD_DROP;
       const next = Math.min(rect.width / natW, rect.height / visualH);
       const clamped = Math.max(0.42, Math.min(next || 1, 1));
       setScale((prev) => (Math.abs(prev - clamped) < 0.008 ? prev : clamped));
@@ -188,10 +202,18 @@ export function Board({ state, dispatch, combat, frame, highlightField }: Props)
   }
 
   return (
-    <div ref={slot} className="relative min-h-0 w-full flex-1">
+    <div
+      ref={slot}
+      data-sprite-frame={Math.round(SPRITE_FRAME * scale)}
+      className="relative min-h-0 w-full flex-1"
+    >
       <div
         className="board-stage absolute left-1/2"
-        style={{ width: planeW, top: -(planeH * TILT_TOP) + 16, transform: "translateX(-50%)" }}
+        style={{
+          width: planeW,
+          top: -(planeH * TILT_TOP) + BOARD_DROP * scale,
+          transform: "translateX(-50%)",
+        }}
         onDragOver={(e) => {
           const to = dropTarget(e);
           if (to?.zone === "board") {
@@ -224,7 +246,8 @@ export function Board({ state, dispatch, combat, frame, highlightField }: Props)
               if (!def) return null;
               const highlighted =
                 !u.enemy && Boolean(highlightField && def.types.includes(highlightField));
-              const size = Math.round(82 * scale);
+              const lineLit = !u.enemy && !u.preview && highlightLine === u.defId;
+              const size = Math.round(SPRITE_FRAME * scale);
               const hit = spriteHitBox(u.defId, u.star, size, u.enemy);
               const local = { zone: "board" as const, row: u.row - BOARD_ROWS, col: u.col };
               return (
@@ -237,10 +260,10 @@ export function Board({ state, dispatch, combat, frame, highlightField }: Props)
                   style={{ left: p.left, top: p.top, width: w - 4, height: h, zIndex: u.row }}
                 >
                   <div
-                    data-highlighted={highlighted}
+                    data-highlighted={highlighted || lineLit}
                     className={cn(
                       "owned-unit unit-upright absolute inset-x-0 bottom-1/3 flex flex-col items-center",
-                      highlighted && "field-unit-highlight",
+                      (highlighted || lineLit) && "field-unit-highlight",
                     )}
                   >
                     <div
@@ -250,7 +273,6 @@ export function Board({ state, dispatch, combat, frame, highlightField }: Props)
                       )}
                       data-spell-actor={u.uid}
                     >
-                      <Stars n={u.star} />
                       {u.hp != null && (
                         <div className="mb-0.5 w-14 space-y-px">
                           <Bar
@@ -303,7 +325,11 @@ export function Board({ state, dispatch, combat, frame, highlightField }: Props)
                                 pointerEvents: u.alive ? "auto" : "none",
                               }}
                               draggable={planning && u.alive}
-                              onDragStart={(e) => startUnitDrag(e, local)}
+                              onPointerEnter={u.enemy ? undefined : () => onHighlightLine(u.defId)}
+                              onPointerLeave={u.enemy ? undefined : () => onHighlightLine(null)}
+                              onDragStart={(e) =>
+                                startUnitDrag(e, local, { id: u.defId, star: u.star })
+                              }
                             />
                           </UnitCard>
                         )}

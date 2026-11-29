@@ -1,29 +1,42 @@
 import type { DragEvent } from "react";
 import type { Loc } from "@/game/state";
+import { spriteGeometry } from "./sprite-sizing";
 
-/** Use only the GIF pixels, never the browser's snapshot of the tilted panel. */
-export function startUnitDrag(event: DragEvent<HTMLElement>, loc: Loc) {
+type DragPayload = Loc | { shop: number };
+
+function boardSpriteFrame() {
+  const slot = document.querySelector<HTMLElement>("[data-sprite-frame]");
+  const frame = Number(slot?.dataset["spriteFrame"]);
+  return Number.isFinite(frame) && frame > 0 ? frame : 82;
+}
+
+/** Draw the dragged Digimon at the size it has on the board, not the shop or bench thumbnail. */
+export function startUnitDrag(
+  event: DragEvent<HTMLElement>,
+  payload: DragPayload,
+  sprite: { id: number; star: number },
+) {
   document.querySelectorAll(".unit-drag-preview").forEach((preview) => preview.remove());
-  event.dataTransfer.setData("text/plain", JSON.stringify(loc));
+  event.dataTransfer.setData("text/plain", JSON.stringify(payload));
   event.dataTransfer.effectAllowed = "move";
   const image =
     event.currentTarget.querySelector("img") ??
     event.currentTarget.parentElement?.querySelector("img");
   if (!image?.complete || !image.naturalWidth) return;
+  const frame = boardSpriteFrame();
+  const geom = spriteGeometry(sprite.id, sprite.star, frame);
   const canvas = document.createElement("canvas");
-  const size = Math.round(image.getBoundingClientRect().width);
-  canvas.width = size;
-  canvas.height = size;
+  canvas.width = Math.max(1, Math.ceil(geom.width));
+  canvas.height = Math.max(1, Math.ceil(geom.height));
   const context = canvas.getContext("2d");
   if (!context) return;
   context.imageSmoothingEnabled = false;
-  const scale = Math.min(size / image.naturalWidth, size / image.naturalHeight);
-  const width = image.naturalWidth * scale;
-  const height = image.naturalHeight * scale;
-  context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
   canvas.className = "unit-drag-preview";
   document.body.appendChild(canvas);
-  event.dataTransfer.setDragImage(canvas, size / 2, size / 2);
+  const hotX = Math.min(canvas.width, Math.max(0, frame / 2 - geom.left));
+  const hotY = Math.min(canvas.height, Math.max(0, frame / 2 - geom.top));
+  event.dataTransfer.setDragImage(canvas, hotX, hotY);
   const cleanup = () => {
     canvas.remove();
     document.removeEventListener("dragend", cleanup, true);

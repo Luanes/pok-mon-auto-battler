@@ -23,6 +23,7 @@ export function Game() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
   const [frame, setFrame] = useState(0);
   const [highlightField, setHighlightField] = useState<PokeType | null>(null);
+  const [highlightLine, setHighlightLine] = useState<number | null>(null);
   const [clears, setClears] = useState(readClears);
   const combat = state.combat;
   const done = combat ? frame >= combat.frames.length - 1 : false;
@@ -252,6 +253,8 @@ export function Game() {
               combat={combat}
               frame={frame}
               highlightField={highlightField}
+              highlightLine={highlightLine}
+              onHighlightLine={setHighlightLine}
             />
           </ImpactHold>
           {state.phase === "planning" && (
@@ -286,8 +289,20 @@ export function Game() {
         )}
       </div>
 
-      <Bench state={state} dispatch={dispatch} highlightField={highlightField} />
-      <Shop state={state} dispatch={dispatch} highlightField={highlightField} />
+      <Bench
+        state={state}
+        dispatch={dispatch}
+        highlightField={highlightField}
+        highlightLine={highlightLine}
+        onHighlightLine={setHighlightLine}
+      />
+      <Shop
+        state={state}
+        dispatch={dispatch}
+        highlightField={highlightField}
+        highlightLine={highlightLine}
+        onHighlightLine={setHighlightLine}
+      />
       {evolution && (
         <Digivolution key={evolution.id} evolution={evolution} onComplete={completeEvolution} />
       )}
