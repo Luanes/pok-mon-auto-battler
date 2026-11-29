@@ -2,6 +2,7 @@ import { useRef, useState, type Dispatch } from "react";
 import { Coins, Flame, Lock, LockOpen, RefreshCw, Snowflake, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DEF_BY_ID, type PokeType } from "@/game/data";
+import { MISSION_BY_ID, stageLabel } from "@/game/missions";
 import {
   REROLL_COST, sellValue, XP_COST, XP_TO_NEXT, cost, SHOP_ODDS, interest, streakBonus, BASE_INCOME,
 } from "@/game/rules";
@@ -15,25 +16,25 @@ export { Synergies } from "./Synergies";
 
 export function Opponents({ state }: { state: GameState }) {
   return (
-    <div className="panel space-y-2 p-3">
+    <div className="panel flex h-full min-h-0 flex-col space-y-1 overflow-hidden p-2">
       <h3 className="font-display text-sm text-accent">Tamers</h3>
-      <Row name="You" hp={state.hp} highlight />
+      <Row name="You" hp={state.hp} level={state.level} highlight />
       {state.bots
         .map((b, i) => ({ b, i }))
         .sort((a, b) => b.b.hp - a.b.hp)
         .map(({ b, i }) => (
-          <Row key={b.name} name={b.name} hp={b.hp} fighting={state.opponent === i} />
+          <Row key={b.name} name={b.name} hp={b.hp} level={b.level} fighting={state.opponent === i} />
         ))}
     </div>
   );
 }
 
-function Row({ name, hp, highlight, fighting }: { name: string; hp: number; highlight?: boolean; fighting?: boolean }) {
+function Row({ name, hp, level, highlight, fighting }: { name: string; hp: number; level?: number; highlight?: boolean; fighting?: boolean }) {
   const dead = hp <= 0;
   return (
-    <div className={cn("rounded-md px-2 py-1.5", highlight && "bg-secondary", fighting && "ring-2 ring-primary", dead && "opacity-40")}>
-      <div className="flex justify-between text-xs font-semibold">
-        <span>{name}</span>
+    <div className={cn("rounded-md px-1.5 py-1", highlight && "bg-secondary", fighting && "ring-2 ring-primary", dead && "opacity-40")}>
+      <div className="flex justify-between gap-1 text-xs font-semibold">
+        <span className="min-w-0 truncate">{name}{level != null && <span className="ml-1 font-normal text-muted-foreground">Lv {level}</span>}</span>
         <span>{dead ? "Out" : Math.max(0, hp)}</span>
       </div>
       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-background">
@@ -43,15 +44,34 @@ function Row({ name, hp, highlight, fighting }: { name: string; hp: number; high
   );
 }
 
+export function MissionTrack({ state }: { state: GameState }) {
+  if (!state.missionId) return null;
+  const mission = MISSION_BY_ID[state.missionId];
+  const stage = stageLabel(state.missionId, state.missionStage);
+  return (
+    <div className="panel flex h-full min-h-0 flex-col overflow-hidden p-2">
+      <h3 className="font-display text-sm text-accent">{mission.title}</h3>
+      <p className="mt-1 text-xs font-semibold">{stage.title}</p>
+      <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{stage.text}</p>
+      <p className="mt-2 text-[10px] uppercase tracking-wide text-muted-foreground">
+        {state.missionStar} star · stage {state.missionStage + 1}/{mission.stages.length}
+      </p>
+      <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
+        The faded Digimon are already on their tiles. They join the fight when you do.
+      </p>
+    </div>
+  );
+}
+
 export function Bench({ state, dispatch, highlightField }: { state: GameState; dispatch: Dispatch<Action>; highlightField: PokeType | null }) {
   const [over, setOver] = useState<number | null>(null);
   return (
-    <div className="flex justify-center gap-1.5">
+    <div className="flex shrink-0 justify-center gap-1.5">
       {state.bench.map((u, i) => (
         <div
           key={i}
           data-bench-slot={i}
-          className={cn("grid h-20 w-20 place-items-center rounded-lg border bg-secondary/70", over === i && "drop-ok")}
+          className={cn("grid h-16 w-16 place-items-center rounded-lg border bg-secondary/70", over === i && "drop-ok")}
           onDragOver={(e) => {
             e.preventDefault();
             e.dataTransfer.dropEffect = "move";
@@ -78,7 +98,7 @@ export function Bench({ state, dispatch, highlightField }: { state: GameState; d
               data-highlighted={Boolean(highlightField && DEF_BY_ID.get(u.defId)?.types.includes(highlightField))}
             >
               <Stars n={u.star} />
-              <Sprite id={u.defId} star={u.star} size={52} />
+              <Sprite id={u.defId} star={u.star} size={42} />
             </div>
             </UnitCard>
           )}
@@ -95,7 +115,7 @@ export function Shop({ state, dispatch, highlightField }: { state: GameState; di
   const need = XP_TO_NEXT[state.level];
   return (
     <div
-      className={cn("panel relative flex items-stretch gap-3 p-3", sellHover != null && "drop-ok")}
+      className={cn("panel relative flex shrink-0 items-stretch gap-2 p-2", sellHover != null && "drop-ok")}
       onDragEnter={(e) => {
         e.preventDefault();
         depth.current++;
@@ -154,7 +174,7 @@ export function Shop({ state, dispatch, highlightField }: { state: GameState; di
               )}
             >
               <span className={cn("absolute right-1 top-1 rounded px-1.5 py-0.5 font-display text-sm leading-none text-accent-foreground", TIER_BG[c])}>{c}g</span>
-              <Sprite id={id} size={56} className="transition group-hover:scale-110" />
+              <Sprite id={id} size={44} className="transition group-hover:scale-110" />
               <span className="mt-1 w-full truncate text-center text-xs font-semibold">{def.name}</span>
               <div className="mt-1 flex w-full flex-nowrap justify-center gap-0.5 overflow-hidden">
                 {def.types.map((t) => (

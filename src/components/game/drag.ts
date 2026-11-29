@@ -6,7 +6,9 @@ export function startUnitDrag(event: DragEvent<HTMLElement>, loc: Loc) {
   document.querySelectorAll(".unit-drag-preview").forEach((preview) => preview.remove());
   event.dataTransfer.setData("text/plain", JSON.stringify(loc));
   event.dataTransfer.effectAllowed = "move";
-  const image = event.currentTarget.querySelector("img");
+  const image =
+    event.currentTarget.querySelector("img") ??
+    event.currentTarget.parentElement?.querySelector("img");
   if (!image?.complete || !image.naturalWidth) return;
   const canvas = document.createElement("canvas");
   const size = Math.round(image.getBoundingClientRect().width);

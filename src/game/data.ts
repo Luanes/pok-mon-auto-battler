@@ -1,3 +1,5 @@
+import { lineRole } from "./roles";
+
 export type PokeType =
   | "roar"
   | "deep"
@@ -102,28 +104,27 @@ export function spriteUrl(id: number, star = 1) {
   return d ? `/sprites/${d.sprites[Math.min(3, Math.max(1, star)) - 1]}` : "";
 }
 
-const RANGED: PokeType[] = ["nightmare", "wind", "deep"];
-
 export function abilityOf(def: PokemonDef): Ability {
-  const t = def.types[0];
-  if (t === "jungle") return "heal";
-  if (t === "metal") return "shield";
-  if (t === "roar" || t === "virus") return "blast";
-  return "strike";
+  const { role, profile } = lineRole(def.id);
+  if (role === "support") return "heal";
+  if (role === "guard") return "shield";
+  return profile.range <= 1 ? "strike" : "blast";
 }
 
 export function baseStats(def: PokemonDef, star: number) {
   const mult = star === 1 ? 1 : star === 2 ? 1.8 : 3.24;
-  const ranged = RANGED.includes(def.types[0]);
-  const tanky = def.types[0] === "metal" || def.types[0] === "nature";
+  const { profile } = lineRole(def.id);
+  const hp = 450 + def.cost * 160;
+  const atk = 40 + def.cost * 12;
+  const power = 120 + def.cost * 70;
   return {
-    maxHp: Math.round((450 + def.cost * 160) * (tanky ? 1.25 : ranged ? 0.85 : 1) * mult),
-    atk: Math.round((40 + def.cost * 12) * (ranged ? 0.9 : 1) * mult),
-    def: tanky ? 40 : ranged ? 15 : 25,
-    as: 0.65 + def.cost * 0.04,
-    range: ranged ? 3 : 1,
-    maxMana: 70 + def.cost * 6,
-    power: Math.round((120 + def.cost * 70) * mult),
+    maxHp: Math.round(hp * profile.hp * mult),
+    atk: Math.round(atk * profile.atk * mult),
+    def: profile.def,
+    as: Math.round(0.72 * profile.as * 100) / 100,
+    range: profile.range,
+    maxMana: Math.round(profile.mana),
+    power: Math.round(power * profile.power * mult),
     ability: abilityOf(def),
   };
 }

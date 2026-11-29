@@ -1,19 +1,16 @@
-import { DEF_BY_ID, ROSTER } from "./data";
+import { clearRoster, incomeAndXp, makeBot, releaseUnits, shopBot, type Bot } from "./bots";
 import { simulate, type CombatResult, type Placed } from "./combat";
+import { missionBoard, missionHp, MISSION_BY_ID, type MissionId, type MissionStar } from "./missions";
 import { makeRng } from "./rng";
 import {
-  addXp, BENCH_SIZE, BOARD_COLS, BOARD_ROWS, cost, makePool, REROLL_COST, rollCost, rollShop,
-  roundIncome, sellValue, START_GOLD, START_HP, START_LEVEL, XP_COST, XP_PER_BUY, XP_PER_ROUND,
+  addXp, BENCH_SIZE, BOARD_ROWS, cost, makePool, REROLL_COST, rollShop,
+  roundIncome, sellValue, starCopies, START_GOLD, START_HP, START_LEVEL, XP_COST, XP_PER_BUY, XP_PER_ROUND,
   type Pool, type UnitInst,
 } from "./rules";
 
 export type Loc = { zone: "bench"; i: number } | { zone: "board"; row: number; col: number };
 
-export interface Bot {
-  name: string;
-  hp: number;
-  skill: number; // 0..1
-}
+export type { Bot };
 
 export interface Digivolution {
   id: string;
@@ -23,7 +20,12 @@ export interface Digivolution {
 }
 
 export interface GameState {
-  phase: "title" | "planning" | "combat" | "over";
+  phase: "title" | "missions" | "planning" | "combat" | "over";
+  mode: "standard" | "mission";
+  missionId: MissionId | null;
+  missionStar: MissionStar;
+  missionStage: number;
+  missionCleared: boolean;
   round: number;
   seed: number;
   pool: Pool;
@@ -48,7 +50,8 @@ const BOT_NAMES = ["Taichi", "Yamato", "Sora", "Koushiro", "Mimi", "Jou", "Taker
 
 export function initialState(): GameState {
   return {
-    phase: "title", round: 1, seed: 1, pool: makePool(), shop: [], locked: false,
+    phase: "title", mode: "standard", missionId: null, missionStar: 1, missionStage: 0, missionCleared: false,
+    round: 1, seed: 1, pool: makePool(), shop: [], locked: false,
     gold: 0, level: START_LEVEL, xp: 0, hp: START_HP, streak: 0,
     bench: Array(BENCH_SIZE).fill(null), board: [], bots: [], opponent: null,
     combat: null, log: null, nextUid: 1, digivolutions: [],
@@ -59,41 +62,39 @@ export function newGame(seed: number): GameState {
   const rng = makeRng(seed);
   const pool = makePool();
   const s = initialState();
+  const bots = BOT_NAMES.map((name, i) => shopBot(makeBot(name, 0.35 + ((i * 37) % 60) / 100), pool, rng, 1));
   return {
     ...s,
     phase: "planning",
     pool,
     gold: START_GOLD,
+    bots,
     shop: rollShop(START_LEVEL, pool, rng),
     seed: rng.seed(),
-    bots: BOT_NAMES.map((name, i) => ({ name, hp: START_HP, skill: 0.35 + ((i * 37) % 60) / 100 })),
   };
 }
 
-export function botBoard(bot: Bot, botIdx: number, round: number, seed: number): Placed[] {
-  const rng = makeRng((seed ^ (botIdx * 99991) ^ (round * 7919)) >>> 0);
-  const level = Math.min(9, round < 3 ? round : 2 + Math.floor(round / 3));
-  const starChance = Math.min(0.85, Math.max(0, (round - 3) * 0.07 * (0.6 + bot.skill)));
-  const threeChance = Math.max(0, (round - 14) * 0.03 * bot.skill);
-  const units: Placed[] = [];
-  const taken = new Set<string>();
-  for (let i = 0; i < level; i++) {
-    const c = rollCost(level, rng);
-    const opts = ROSTER.filter((d) => d.cost === c);
-    const def = opts[rng.int(opts.length)];
-    const star = rng.next() < threeChance ? 3 : rng.next() < starChance ? 2 : 1;
-    const ranged = ["nightmare", "wind", "deep"].includes(def.types[0]);
-    let row = ranged ? 3 : 0;
-    let col = rng.int(BOARD_COLS);
-    let guard = 0;
-    while (taken.has(`${row},${col}`) && guard++ < 40) {
-      col = (col + 1) % BOARD_COLS;
-      if (guard % BOARD_COLS === 0) row = ranged ? Math.max(0, row - 1) : Math.min(3, row + 1);
-    }
-    taken.add(`${row},${col}`);
-    units.push({ uid: `b${botIdx}-${i}`, defId: def.id, star: star as 1 | 2 | 3, row, col });
-  }
-  return units;
+export function startMission(id: MissionId, star: MissionStar, seed: number): GameState {
+  const rng = makeRng(seed);
+  const pool = makePool();
+  return {
+    ...initialState(),
+    phase: "planning",
+    mode: "mission",
+    missionId: id,
+    missionStar: star,
+    missionStage: 0,
+    missionCleared: false,
+    pool,
+    gold: START_GOLD,
+    hp: missionHp(star),
+    shop: rollShop(START_LEVEL, pool, rng),
+    seed: rng.seed(),
+  };
+}
+
+function nextStreak(streak: number, won: boolean) {
+  return won ? (streak > 0 ? streak + 1 : 1) : streak < 0 ? streak - 1 : -1;
 }
 
 function allUnits(s: GameState) {
@@ -145,6 +146,9 @@ export function mergeUnits(s: GameState): GameState {
 
 export type Action =
   | { type: "NEW_GAME"; seed: number }
+  | { type: "OPEN_MISSIONS" }
+  | { type: "START_MISSION"; id: MissionId; star: MissionStar; seed: number }
+  | { type: "MAIN_MENU" }
   | { type: "DIGIVOLUTION_DONE"; id: string }
   | { type: "BUY"; index: number; to?: Loc }
   | { type: "REROLL" }
@@ -172,14 +176,22 @@ function putAt(s: GameState, loc: Loc, u: UnitInst): GameState {
 }
 
 function returnToPool(pool: Pool, u: UnitInst) {
-  const copies = u.star === 1 ? 1 : u.star === 2 ? 3 : 9;
-  return { ...pool, [u.defId]: (pool[u.defId] ?? 0) + copies };
+  return { ...pool, [u.defId]: (pool[u.defId] ?? 0) + starCopies(u.star) };
 }
 
 export function reducer(s: GameState, a: Action): GameState {
   switch (a.type) {
     case "NEW_GAME":
       return newGame(a.seed);
+
+    case "OPEN_MISSIONS":
+      return { ...initialState(), phase: "missions" };
+
+    case "MAIN_MENU":
+      return initialState();
+
+    case "START_MISSION":
+      return startMission(a.id, a.star, a.seed);
 
     case "DIGIVOLUTION_DONE":
       return s.digivolutions[0]?.id === a.id
@@ -270,49 +282,65 @@ export function reducer(s: GameState, a: Action): GameState {
     case "FIGHT": {
       if (s.phase !== "planning") return s;
       const rng = makeRng(s.seed);
+      if (s.mode === "mission" && s.missionId) {
+        const combat = simulate(s.board, missionBoard(s.missionId, s.missionStage, s.missionStar), rng.seed());
+        return { ...s, phase: "combat", opponent: null, combat, seed: rng.seed() };
+      }
       const alive = s.bots.map((b, i) => ({ b, i })).filter((x) => x.b.hp > 0);
       const pick = alive[rng.int(alive.length)];
-      const enemy = botBoard(pick.b, pick.i, s.round, s.seed);
-      const combat = simulate(s.board, enemy, rng.seed());
+      const combat = simulate(s.board, pick.b.board, rng.seed());
       return { ...s, phase: "combat", opponent: pick.i, combat, seed: rng.seed() };
     }
 
     case "COMBAT_DONE": {
-      if (s.phase !== "combat" || !s.combat || s.opponent == null) return s;
+      if (s.phase !== "combat" || !s.combat) return s;
+      if (s.mode === "mission") return finishMission(s);
+      if (s.opponent == null) return s;
       const rng = makeRng(s.seed);
       const won = s.combat.winner === 0;
       const stageDmg = 1 + Math.floor(s.round / 3);
       const dmg = stageDmg + s.combat.survivors.reduce((t, u) => t + u.star, 0);
-      let hp = s.hp;
-      const bots = s.bots.map((b) => ({ ...b }));
-      if (won) bots[s.opponent].hp -= Math.max(2, stageDmg + s.board.length);
-      else hp -= s.combat.winner === null ? stageDmg : dmg;
-      // other bots fight each other
+      const hp = won ? s.hp : s.hp - (s.combat.winner === null ? stageDmg : dmg);
+      const bots = s.bots.map((b) => ({ ...b, board: b.board.map((u) => ({ ...u })), bench: b.bench.map((u) => (u ? { ...u } : null)) }));
+      const opponent = bots[s.opponent];
+      if (won) opponent.hp -= Math.max(2, stageDmg + s.board.length);
+      opponent.streak = nextStreak(opponent.streak, !won && s.combat.winner !== null);
       const others = bots.map((b, i) => ({ b, i })).filter((x) => x.b.hp > 0 && x.i !== s.opponent);
       for (let k = 0; k + 1 < others.length; k += 2) {
-        const A = others[k].b;
-        const B = others[k + 1].b;
-        const aWins = rng.next() < 0.5 + (A.skill - B.skill) * 0.6;
-        const loser = aWins ? B : A;
-        loser.hp -= stageDmg + 1 + rng.int(4 + Math.floor(s.round / 2));
+        const left = others[k].b;
+        const right = others[k + 1].b;
+        const fight = simulate(left.board, right.board, rng.int(0x7fffffff));
+        const hit = stageDmg + fight.survivors.reduce((total, unit) => total + unit.star, 0);
+        if (fight.winner === 0) right.hp -= hit;
+        else if (fight.winner === 1) left.hp -= hit;
+        else { left.hp -= stageDmg; right.hp -= stageDmg; }
+        left.streak = nextStreak(left.streak, fight.winner === 0);
+        right.streak = nextStreak(right.streak, fight.winner === 1);
       }
-      const streak = won ? (s.streak > 0 ? s.streak + 1 : 1) : s.streak < 0 ? s.streak - 1 : -1;
+      let pool: Pool = { ...s.pool };
+      if (!s.locked) for (const id of s.shop) if (id != null) pool[id] = (pool[id] ?? 0) + 1;
+      const upcoming = s.round + 1;
+      for (let i = 0; i < bots.length; i++) {
+        if (bots[i].hp > 0) continue;
+        pool = releaseUnits(pool, bots[i]);
+        bots[i] = clearRoster(bots[i]);
+      }
+      for (let i = 0; i < bots.length; i++) {
+        if (bots[i].hp <= 0) continue;
+        const paid = incomeAndXp(bots[i]);
+        bots[i] = shopBot(paid, pool, rng, upcoming);
+      }
+      const streak = nextStreak(s.streak, won);
       const income = roundIncome(s.gold, streak);
       const lx = addXp(s.level, s.xp, XP_PER_ROUND);
-      let pool = s.pool;
-      let shop = s.shop;
-      if (!s.locked) {
-        pool = { ...s.pool };
-        for (const id of s.shop) if (id != null) pool[id]++;
-        shop = rollShop(lx.level, pool, rng);
-      }
+      const shop = s.locked ? s.shop : rollShop(lx.level, pool, rng);
       const aliveBots = bots.filter((b) => b.hp > 0).length;
       const over = hp <= 0 || aliveBots === 0;
       const name = s.bots[s.opponent].name;
       return {
         ...s,
         phase: over ? "over" : "planning",
-        round: s.round + 1,
+        round: upcoming,
         hp: Math.max(0, hp),
         bots,
         streak,
@@ -331,6 +359,49 @@ export function reducer(s: GameState, a: Action): GameState {
   }
 }
 
+function finishMission(s: GameState): GameState {
+  if (!s.combat || !s.missionId) return s;
+  const mission = MISSION_BY_ID[s.missionId];
+  const stage = mission.stages[s.missionStage];
+  const rng = makeRng(s.seed);
+  const won = s.combat.winner === 0;
+  const stageDmg = 2 + Math.floor(s.missionStage / 2);
+  const survivorDmg = s.combat.survivors.reduce((total, unit) => total + unit.star, 0);
+  const raw = s.combat.winner === null ? stageDmg : stageDmg + survivorDmg;
+  const loss = s.missionStar === 1 ? raw : s.missionStar === 2 ? Math.ceil(raw * 1.35) : Math.ceil(raw * 1.65);
+  const hp = won ? s.hp : s.hp - loss;
+  let pool: Pool = { ...s.pool };
+  if (!s.locked) for (const id of s.shop) if (id != null) pool[id] = (pool[id] ?? 0) + 1;
+  const streak = nextStreak(s.streak, won);
+  const income = roundIncome(s.gold, streak);
+  const lx = addXp(s.level, s.xp, XP_PER_ROUND);
+  const shop = s.locked ? s.shop : rollShop(lx.level, pool, rng);
+  const cleared = won && s.missionStage + 1 >= mission.stages.length;
+  const title = stage?.title ?? mission.boss;
+  return {
+    ...s,
+    phase: !won && hp <= 0 ? "over" : cleared ? "over" : "planning",
+    missionStage: won && !cleared ? s.missionStage + 1 : s.missionStage,
+    missionCleared: cleared,
+    hp: Math.max(0, hp),
+    streak,
+    gold: s.gold + income,
+    ...lx,
+    pool,
+    shop,
+    seed: rng.seed(),
+    combat: null,
+    opponent: null,
+    log: cleared
+      ? `${mission.boss} is defeated.`
+      : won
+        ? `${title} cleared. +${income} gold`
+        : hp <= 0
+          ? `${title} was too much.`
+          : `${title} held. -${s.hp - Math.max(0, hp)} HP.`,
+  };
+}
+
 function compactBench(bench: (UnitInst | null)[]) {
   const units = bench.filter(Boolean);
   const out: (UnitInst | null)[] = Array(BENCH_SIZE).fill(null);
@@ -341,5 +412,3 @@ function compactBench(bench: (UnitInst | null)[]) {
 export function placement(s: GameState) {
   return 1 + s.bots.filter((b) => b.hp > 0).length;
 }
-
-export { DEF_BY_ID };

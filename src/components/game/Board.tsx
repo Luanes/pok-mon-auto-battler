@@ -1,22 +1,26 @@
-import { useRef, useState, type Dispatch } from "react";
-import { baseStats, DEF_BY_ID, type PokeType } from "@/game/data";
-import { moveOf, type Projectile, type SkillPattern } from "@/game/moves";
-import { GRID_ROWS, type CombatResult } from "@/game/combat";
+import { useLayoutEffect, useRef, useState, type Dispatch } from "react";
+import { DEF_BY_ID, type PokeType } from "@/game/data";
+import { GRID_ROWS, toGrid, type CombatResult } from "@/game/combat";
+import { missionBoard } from "@/game/missions";
 import { BOARD_COLS, BOARD_ROWS } from "@/game/rules";
 import type { Action, GameState, Loc } from "@/game/state";
 import { cn } from "@/lib/utils";
 import { Bar, Sprite, Stars } from "./bits";
+import { spriteHitBox } from "./sprite-sizing";
 import { startUnitDrag } from "./drag";
 import { UnitCard } from "./UnitCard";
-import { AttackProjectile } from './AttackProjectile';
+import { SpellLayer } from "./SpellLayer";
+import { useImpactHold } from "./impact-hold";
 
-const W = 84;
-const ROW_STEP = 64;
-const H = 80;
-const FX_WINDOW = 14;
+const NAT_W = 84;
+const NAT_ROW = 64;
+const NAT_H = 80;
+/** Share of the upright grid that the 46° tilt lifts above or below the visible field. */
+const TILT_TOP = 0.22;
+const TILT_BOTTOM = 0.08;
 
-function pos(row: number, col: number) {
-  return { left: col * W + (row % 2 ? W / 2 : 0), top: row * ROW_STEP };
+function pos(row: number, col: number, w: number, rowStep: number) {
+  return { left: col * w + (row % 2 ? w / 2 : 0), top: row * rowStep };
 }
 
 export function readShop(e: React.DragEvent): number | null {
@@ -47,13 +51,41 @@ interface Props {
 
 export function Board({ state, dispatch, combat, frame, highlightField }: Props) {
   const [over, setOver] = useState<string | null>(null);
+  const [scale, setScale] = useState(1);
   const plane = useRef<HTMLDivElement>(null);
+  const slot = useRef<HTMLDivElement>(null);
   const planning = state.phase === "planning";
+  const w = NAT_W * scale;
+  const rowStep = NAT_ROW * scale;
+  const h = NAT_H * scale;
+  const planeW = BOARD_COLS * w + w / 2;
+  const planeH = (GRID_ROWS - 1) * rowStep + h;
+
+  useLayoutEffect(() => {
+    const el = slot.current;
+    if (!el) return;
+    const fit = () => {
+      const rect = el.getBoundingClientRect();
+      const natW = BOARD_COLS * NAT_W + NAT_W / 2;
+      const natH = (GRID_ROWS - 1) * NAT_ROW + NAT_H;
+      const visualH = natH * (1 - TILT_TOP - TILT_BOTTOM) + 36;
+      const next = Math.min(rect.width / natW, rect.height / visualH);
+      const clamped = Math.max(0.42, Math.min(next || 1, 1));
+      setScale((prev) => (Math.abs(prev - clamped) < 0.008 ? prev : clamped));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Measure the projected tiles in screen space, not the unrotated board coordinates.
   const dropTarget = (event: React.DragEvent): Loc | null => {
     if (!planning) return null;
-    const unit = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-board-unit]") : null;
+    const unit =
+      event.target instanceof Element
+        ? event.target.closest<HTMLElement>("[data-board-unit]")
+        : null;
     if (unit?.dataset["boardUnit"]) {
       const [row, col] = unit.dataset["boardUnit"].split(",").map(Number);
       return { zone: "board", row, col };
@@ -74,12 +106,19 @@ export function Board({ state, dispatch, combat, frame, highlightField }: Props)
     return nearest;
   };
 
+  const previewSquad =
+    planning && state.mode === "mission" && state.missionId
+      ? missionBoard(state.missionId, state.missionStage, state.missionStar).map((unit) => ({
+          ...unit,
+          ...toGrid(1, unit.row, unit.col),
+        }))
+      : [];
   const cells = [];
   for (let r = 0; r < GRID_ROWS; r++) {
     for (let c = 0; c < BOARD_COLS; c++) {
       const mine = r >= BOARD_ROWS;
       const key = `${r},${c}`;
-      const p = pos(r, c);
+      const p = pos(r, c, w, rowStep);
       cells.push(
         <div
           key={key}
@@ -90,21 +129,33 @@ export function Board({ state, dispatch, combat, frame, highlightField }: Props)
             over === key && "bg-accent/70",
             over === key && "board-drop-target",
           )}
-          style={{ ...p, width: W - 4, height: H }}
+          style={{ ...p, width: w - 4, height: h }}
         />,
       );
     }
   }
 
-  type Shown = { uid: string; defId: number; star: number; row: number; col: number; hp?: number; maxHp?: number; mana?: number; maxMana?: number; shield?: number; stunned?: boolean; poisoned?: boolean; enemy: boolean; alive: boolean };
+  type Shown = {
+    uid: string;
+    defId: number;
+    star: number;
+    row: number;
+    col: number;
+    hp?: number;
+    maxHp?: number;
+    mana?: number;
+    maxMana?: number;
+    shield?: number;
+    stunned?: boolean;
+    poisoned?: boolean;
+    enemy: boolean;
+    alive: boolean;
+    struck?: boolean;
+    /** Planning preview of the mission squad. Same tiles the fight will use. */
+    preview?: boolean;
+  };
+  const impact = useImpactHold();
   let shown: Shown[] = [];
-  const hits = new Set<string>();
-  const casts = new Map<string, string>();
-  type FxItem = { key: string; fx: string; ability: string; name: string; pattern: SkillPattern; radius: number; points: {x:number;y:number}[]; x: number; y: number; dx: number; dy: number };
-  const fxs: FxItem[] = [];
-  const lunges = new Map<string, { x: number; y: number }>();
-  type Shot = { key: string; fx: string; projectile: Projectile; variant: number; x: number; y: number; dx: number; dy: number };
-  const shots: Shot[] = [];
   if (combat) {
     const last = Math.max(0, combat.frames.length - 1);
     const fNow = Math.min(frame, last);
@@ -112,221 +163,159 @@ export function Board({ state, dispatch, combat, frame, highlightField }: Props)
     const meta = new Map(combat.units.map((u) => [u.uid, u]));
     shown = f.map((u) => {
       const m = meta.get(u.uid);
-      return { ...u, defId: m?.defId ?? 0, star: m?.star ?? 1, enemy: m?.side === 1 };
+      const presented = impact?.present(u) ?? {
+        hp: u.hp,
+        shield: u.shield,
+        alive: u.alive,
+        struck: false,
+      };
+      return {
+        ...u,
+        hp: presented.hp,
+        shield: presented.shield,
+        alive: presented.alive,
+        struck: presented.struck,
+        defId: m?.defId ?? 0,
+        star: m?.star ?? 1,
+        enemy: m?.side === 1,
+      };
     });
-    for (const ev of combat.events[fNow] ?? []) {
-      for (const uid of ev.targets ?? (ev.to ? [ev.to] : [])) hits.add(uid);
-      const caster = meta.get(ev.from);
-      if (ev.kind === "cast" && caster) casts.set(ev.from, moveOf(caster.defId,caster.star).fx);
-    }
-    const center = (r: number, c: number) => {
-      const p = pos(r, c);
-      return { x: p.left + (W - 4) / 2, y: p.top + H / 2 };
-    };
-    for (let fi = Math.max(0, fNow - FX_WINDOW); fi <= fNow; fi++) {
-      const fr = combat.frames[fi] ?? [];
-      const at = new Map(fr.map((u) => [u.uid, u]));
-      for (const ev of combat.events[fi] ?? []) {
-        if (ev.kind === "attack" && ev.to && fNow - fi <= 5) {
-          const src = at.get(ev.from);
-          const tu = at.get(ev.to);
-          if (src && tu) {
-            const a = center(src.row, src.col);
-            const b = center(tu.row, tu.col);
-            const dx = b.x - a.x, dy = b.y - a.y;
-            const d = Math.hypot(dx, dy) || 1;
-            const caster = meta.get(ev.from);
-            const definition = caster ? DEF_BY_ID.get(caster.defId) : undefined;
-            if (definition && baseStats(definition,caster?.star ?? 1).range > 1) {
-              const move = moveOf(caster?.defId ?? 1,caster?.star ?? 1);
-              shots.push({ key: `a${fi}-${ev.from}`, fx: move.fx, projectile: move.projectile, variant: caster?.defId ?? 1, x: a.x, y: a.y, dx, dy });
-            } else if (fNow - fi <= 1) {
-              const k = fNow === fi ? 18 : 8;
-              lunges.set(ev.from, { x: (dx / d) * k, y: (dy / d) * k });
-            }
-          }
-        }
-        if (ev.kind !== "cast") continue;
-        const src = at.get(ev.from);
-        if (!src) continue;
-        const caster = meta.get(ev.from);
-        if (!caster) continue;
-        const mv = moveOf(caster.defId,caster.star);
-        const a = center(src.row, src.col);
-        const tu = ev.to ? at.get(ev.to) : null;
-        const b = tu ? center(tu.row, tu.col) : a;
-        const points = (ev.targets ?? (ev.to ? [ev.to] : [])).flatMap(uid=> {const unit=at.get(uid); if(!unit)return []; const p=center(unit.row,unit.col);return [{x:p.x-a.x,y:p.y-a.y}];});
-        fxs.push({ key: `${fi}-${ev.from}`, fx: mv.fx, ability: ev.ability, pattern: mv.pattern, radius:mv.radius, points, name: mv.name, x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y });
-      }
-    }
   } else {
     shown = state.board.map((u) => ({ ...u, row: u.row + BOARD_ROWS, enemy: false, alive: true }));
+    for (const unit of previewSquad) {
+      shown.push({ ...unit, enemy: true, alive: true, preview: true });
+    }
   }
 
   return (
-    <div className="board-stage flex justify-center pt-4"
-      onDragOver={(e) => {
-        const to = dropTarget(e);
-        if (to?.zone === "board") {
-          e.preventDefault();
-          e.dataTransfer.dropEffect = "move";
-          setOver(`${to.row + BOARD_ROWS},${to.col}`);
-        } else setOver(null);
-      }}
-      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(null); }}
-      onDrop={(e) => {
-        e.preventDefault();
-        const to = dropTarget(e);
-        const from = readLoc(e);
-        setOver(null);
-        const shopIndex = readShop(e);
-        if (shopIndex != null && to) dispatch({ type: "BUY", index: shopIndex, to });
-        else if (from && to) dispatch({ type: "MOVE", from, to });
-      }}
-      onDragEnd={() => setOver(null)}
-    >
+    <div ref={slot} className="relative min-h-0 w-full flex-1">
       <div
-        ref={plane}
-        className="board-plane"
-        style={{ width: BOARD_COLS * W + W / 2, height: (GRID_ROWS - 1) * ROW_STEP + H }}
+        className="board-stage absolute left-1/2"
+        style={{ width: planeW, top: -(planeH * TILT_TOP) + 16, transform: "translateX(-50%)" }}
+        onDragOver={(e) => {
+          const to = dropTarget(e);
+          if (to?.zone === "board") {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+            setOver(`${to.row + BOARD_ROWS},${to.col}`);
+          } else setOver(null);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(null);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          const to = dropTarget(e);
+          const from = readLoc(e);
+          setOver(null);
+          const shopIndex = readShop(e);
+          if (shopIndex != null && to) dispatch({ type: "BUY", index: shopIndex, to });
+          else if (from && to) dispatch({ type: "MOVE", from, to });
+        }}
+        onDragEnd={() => setOver(null)}
       >
-        {cells}
-        {shown.map((u) => {
-          const p = pos(u.row, u.col);
-          const def = DEF_BY_ID.get(u.defId);
-          if (!def) return null;
-          const highlighted = !u.enemy && Boolean(highlightField && def.types.includes(highlightField));
-          const lunge = lunges.get(u.uid);
-          const size = 82;
-          return (
-            <div
-              key={u.uid}
-              className={cn("unit-stand", !u.alive && "opacity-0 transition-opacity duration-500")}
-              style={{
-                left: p.left, top: p.top, width: W - 4, height: H,
-                translate: lunge ? `${lunge.x}px ${lunge.y}px` : undefined,
-              }}
-            >
-              <UnitCard defId={u.defId} star={u.star as 1 | 2 | 3} onSell={planning && !u.enemy ? () => dispatch({ type: "SELL", from: { zone: "board", row: u.row - BOARD_ROWS, col: u.col } }) : undefined}>
-              <div
-                tabIndex={0}
-                data-board-unit={planning && !u.enemy ? `${u.row - BOARD_ROWS},${u.col}` : undefined}
-                data-highlighted={highlighted}
-                className={cn("owned-unit unit-upright absolute inset-x-0 bottom-1/3 flex cursor-pointer flex-col items-center", planning && "cursor-grab", highlighted && "field-unit-highlight")}
-                draggable={planning}
-                onDragStart={(e) => startUnitDrag(e, { zone: "board", row: u.row - BOARD_ROWS, col: u.col })}
-              >
-                <Stars n={u.star} />
-                {u.hp != null && (
-                  <div className="mb-0.5 w-14 space-y-px">
-                    <Bar value={u.hp + (u.shield ?? 0)} max={u.maxHp ?? 1} className={u.enemy ? "bg-hp-enemy" : "bg-hp"} />
-                    <Bar value={u.mana ?? 0} max={u.maxMana ?? 1} className="bg-mana" />
-                  </div>
-                )}
-                <div className={cn("relative", hits.has(u.uid) && "hit",u.stunned&&'unit-frozen',u.poisoned&&'unit-poisoned')}>
-                  <Sprite id={u.defId} star={u.star} size={size} className={u.enemy ? "-scale-x-100" : ""} />
-                  {casts.has(u.uid) && (
-                    <div key={frame} className={cn("cast-ring absolute inset-0 rounded-full", `fx-${casts.get(u.uid)}`)} />
+        <div ref={plane} className="board-plane" style={{ width: planeW, height: planeH }}>
+          {cells}
+          {[...shown]
+            .sort((a, b) => a.row - b.row || a.col - b.col)
+            .map((u) => {
+              const p = pos(u.row, u.col, w, rowStep);
+              const def = DEF_BY_ID.get(u.defId);
+              if (!def) return null;
+              const highlighted =
+                !u.enemy && Boolean(highlightField && def.types.includes(highlightField));
+              const size = Math.round(82 * scale);
+              const hit = spriteHitBox(u.defId, u.star, size, u.enemy);
+              const local = { zone: "board" as const, row: u.row - BOARD_ROWS, col: u.col };
+              return (
+                <div
+                  key={u.uid}
+                  className={cn(
+                    "unit-stand",
+                    !u.alive && "opacity-0 transition-opacity duration-500",
                   )}
+                  style={{ left: p.left, top: p.top, width: w - 4, height: h, zIndex: u.row }}
+                >
+                  <div
+                    data-highlighted={highlighted}
+                    className={cn(
+                      "owned-unit unit-upright absolute inset-x-0 bottom-1/3 flex flex-col items-center",
+                      highlighted && "field-unit-highlight",
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        "spell-motion flex flex-col items-center",
+                        u.preview && "mission-ghost",
+                      )}
+                      data-spell-actor={u.uid}
+                    >
+                      <Stars n={u.star} />
+                      {u.hp != null && (
+                        <div className="mb-0.5 w-14 space-y-px">
+                          <Bar
+                            value={u.hp + (u.shield ?? 0)}
+                            max={u.maxHp ?? 1}
+                            className={u.enemy ? "bg-hp-enemy" : "bg-hp"}
+                          />
+                          <Bar value={u.mana ?? 0} max={u.maxMana ?? 1} className="bg-mana" />
+                        </div>
+                      )}
+                      <div
+                        className={cn(
+                          "relative",
+                          u.struck && "hit",
+                          u.stunned && "unit-frozen",
+                          u.poisoned && "unit-poisoned",
+                        )}
+                      >
+                        <Sprite
+                          id={u.defId}
+                          star={u.star}
+                          size={size}
+                          className={u.enemy ? "-scale-x-100" : ""}
+                        />
+                        {u.preview ? null : (
+                          <UnitCard
+                            defId={u.defId}
+                            star={u.star as 1 | 2 | 3}
+                            onSell={
+                              planning && !u.enemy
+                                ? () => dispatch({ type: "SELL", from: local })
+                                : undefined
+                            }
+                          >
+                            <div
+                              tabIndex={u.alive ? 0 : undefined}
+                              data-board-unit={
+                                planning && !u.enemy ? `${local.row},${local.col}` : undefined
+                              }
+                              aria-label={def.names[u.star - 1]}
+                              className={cn(
+                                "unit-hit absolute",
+                                planning && u.alive && "cursor-grab",
+                              )}
+                              style={{
+                                left: hit.left - 3,
+                                top: hit.top - 3,
+                                width: hit.width + 6,
+                                height: hit.height + 6,
+                                pointerEvents: u.alive ? "auto" : "none",
+                              }}
+                              draggable={planning && u.alive}
+                              onDragStart={(e) => startUnitDrag(e, local)}
+                            />
+                          </UnitCard>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              </UnitCard>
-            </div>
-          );
-        })}
-        {shots.map((sh) => (
-          <div
-            key={sh.key}
-            className={cn("fx-root", `fx-${sh.fx}`)}
-            style={{ left: sh.x, top: sh.y, ["--dx" as string]: `${sh.dx}px`, ["--dy" as string]: `${sh.dy}px` }}
-          >
-            <span className="shot-travel"><span className="shot-orient" style={{rotate:`${Math.atan2(sh.dy,sh.dx)*180/Math.PI}deg`}}><AttackProjectile shape={sh.projectile} variant={sh.variant}/></span></span>
-            <span className="attack-hit" style={{ left: sh.dx, top: sh.dy }} />
-          </div>
-        ))}
-        {fxs.map((f) => (
-          <div
-            key={f.key}
-            className={cn("fx-root", `fx-${f.fx}`, `ab-${f.ability}`)}
-            style={{ left: f.x, top: f.y, ["--dx" as string]: `${f.dx}px`, ["--dy" as string]: `${f.dy}px` }}
-          >
-            {f.pattern === 'cone' && <span className="skill-cone" style={{width:f.radius*W,rotate:`${Math.atan2(f.dy,f.dx)*180/Math.PI}deg`}}/>}
-            {['burst','nova','poison'].includes(f.pattern) && <span className={cn('skill-area',`area-${f.pattern}`)} style={{left:f.dx,top:f.dy,width:(f.radius*2+1)*W,height:(f.radius*2+1)*ROW_STEP}}/>}
-            {f.pattern === 'line' && <ElementTravel fx={f.fx==='fire'?'fire':'beam'} dx={f.dx * 3} dy={f.dy * 3}/>}
-            {f.points.map((p,i)=> {
-              const previous=f.pattern==='chain'&&i>0?f.points[i-1]:{x:0,y:0};
-              if(f.pattern==='heal') return <span key={i} className="fx-heal" style={{left:p.x,top:p.y}}><i className="heal-cross"/></span>;
-              if(f.pattern==='shield') return <span key={i} className="fx-dome" style={{left:p.x,top:p.y}}/>;
-              return <span key={i} className="skill-recipient" style={{left:previous.x,top:previous.y,['--dx' as string]:`${p.x-previous.x}px`,['--dy' as string]:`${p.y-previous.y}px`}}>
-                {!['cone','line','nova'].includes(f.pattern)&&<ElementTravel fx={f.pattern==='chain'?'thunder':f.fx} dx={p.x-previous.x} dy={p.y-previous.y}/>}
-                <ElementImpact fx={f.fx} x={p.x-previous.x} y={p.y-previous.y} big={false}/>
-                {f.pattern==='drain'&&<span className="drain-return" style={{['--dx' as string]:`${p.x}px`,['--dy' as string]:`${p.y}px`}}/>}
-              </span>;
+              );
             })}
-            <span className="fx-label font-display">{f.name}!</span>
-          </div>
-        ))}
+        </div>
+        <SpellLayer combat={combat} frame={frame} />
       </div>
     </div>
-  );
-}
-
-/* ---------- Element-specific special move visuals (presentation only) ---------- */
-const PARTS: Record<string, number> = {
-  fire: 14, ice: 10, thunder: 8, water: 12, leaf: 9, dark: 10, holy: 10, steel: 3, wind: 3, poison: 10, beam: 8,
-};
-
-function ElementImpact({ fx, x, y, big }: { fx: string; x: number; y: number; big?: boolean }) {
-  const n = Math.round((PARTS[fx] ?? 8) * (big ? 1.5 : 1));
-  return (
-    <span className={cn("fx-impact", `imp-${fx}`, big && "imp-big")} style={{ left: x, top: y }}>
-      <span className="imp-up">
-        {fx === "holy" && <i className="holy-pillar" />}
-        {fx === "dark" && <i className="dark-void" />}
-        {(fx === "water" || fx === "wind") && <i className="imp-ring" />}
-        {Array.from({ length: n }).map((_, i) => {
-          const a = (i / n) * 360 + ((i * 47) % 30);
-          const r = 22 + ((i * 37) % 28);
-          return (
-            <i
-              key={i}
-              className="p"
-              style={{
-                ["--a" as string]: `${a}deg`,
-                ["--r" as string]: `${r * (big ? 1.5 : 1)}px`,
-                ["--d" as string]: `${(i % 5) * 0.04}s`,
-                ["--s" as string]: `${0.7 + ((i * 13) % 7) / 10}`,
-                ["--x" as string]: `${((i * 29) % 50) - 25}px`,
-              }}
-            />
-          );
-        })}
-      </span>
-    </span>
-  );
-}
-
-function ElementTravel({ fx, dx, dy }: { fx: string; dx: number; dy: number }) {
-  const len = Math.hypot(dx, dy);
-  const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
-  if (fx === "beam" || fx === "thunder" || fx === "holy") {
-    const pts = Array.from({ length: 9 }, (_, i) => `${(i / 8) * len},${i === 0 || i === 8 ? 15 : 15 + (i % 2 ? -11 : 11)}`).join(" ");
-    return (
-      <span className="fx-line" style={{ width: len, transform: `rotate(${ang}deg) translateZ(34px)` }}>
-        {fx === "thunder" ? (
-          <svg width={len} height={30} className="bolt">
-            <polyline points={pts} />
-          </svg>
-        ) : (
-          <i className={cn("beam", fx === "holy" && "beam-holy")} />
-        )}
-      </span>
-    );
-  }
-  return (
-    <span className="fx-travel">
-      <span className={cn("fx-orb", `orb-${fx}`)} />
-      {fx === "fire" && <span className="fx-orb orb-fire orb-trail" />}
-    </span>
   );
 }

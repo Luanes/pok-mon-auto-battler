@@ -53,11 +53,15 @@ export function roundIncome(gold: number, streak: number) {
   return BASE_INCOME + interest(gold) + streakBonus(streak);
 }
 
+/** Copies a unit represents in the shared pool. A star is three of the star below. */
+export function starCopies(star: number) {
+  return star <= 1 ? 1 : star === 2 ? 3 : 9;
+}
+
 /** Gold returned when selling: 1-star = cost, higher stars = cost * copies - 1. */
-export function sellValue(cost: number, star: number) {
-  if (star === 1) return cost;
-  const copies = star === 2 ? 3 : 9;
-  return cost * copies - 1;
+export function sellValue(unitCost: number, star: number) {
+  if (star === 1) return unitCost;
+  return unitCost * starCopies(star) - 1;
 }
 
 export function addXp(level: number, xp: number, gain: number) {

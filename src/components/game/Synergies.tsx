@@ -24,7 +24,7 @@ function FieldRow({ field, count, tier, onHighlight }: { field: PokeType; count:
       <HoverCardTrigger asChild>
         <Button
           variant="ghost"
-          className="field-row h-auto min-h-12 w-full justify-start gap-2 px-1.5 py-2 whitespace-normal text-left hover:bg-secondary hover:text-foreground"
+          className="field-row h-auto min-h-0 w-full justify-start gap-2 px-1 py-0.5 whitespace-normal text-left hover:bg-secondary hover:text-foreground"
           aria-label={`${TYPE_LABEL[field]}, ${count}/${nextThreshold}, ${TIER_NAMES[tier] ?? "inactive"}`}
           onClick={() => setOpen((value) => !value)}
           onPointerEnter={() => onHighlight(field)}
@@ -32,10 +32,10 @@ function FieldRow({ field, count, tier, onHighlight }: { field: PokeType; count:
           onFocus={() => { setOpen(true); onHighlight(field); }}
           onBlur={() => { setOpen(false); onHighlight(null); }}
         >
-          <span className="field-badge" data-field={field} data-tier={tier}>
-            <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />
+          <span className="field-badge !h-7 !w-7" data-field={field} data-tier={tier}>
+            <Icon className="size-4" strokeWidth={1.8} aria-hidden="true" />
           </span>
-          <span className={cn("min-w-0 flex-1 text-sm font-semibold", tier < 0 && "text-muted-foreground")}>{TYPE_LABEL[field]}</span>
+          <span className={cn("min-w-0 flex-1 truncate text-sm font-semibold", tier < 0 && "text-muted-foreground")}>{TYPE_LABEL[field]}</span>
           <span className="shrink-0 text-xs tabular-nums text-muted-foreground" aria-hidden="true"><span className={cn("font-semibold", tier >= 0 && "text-foreground")}>{count}</span>/{nextThreshold}</span>
         </Button>
       </HoverCardTrigger>
@@ -70,10 +70,10 @@ export function Synergies({ state, onHighlight }: { state: GameState; onHighligh
     .filter((field) => counts[field] > 0)
     .sort((a, b) => tiers[b] - tiers[a] || counts[b] - counts[a]);
   return (
-    <aside className="panel p-3">
-      <h3 className="mb-3 font-display text-sm text-accent">Fields</h3>
+    <aside className="panel flex h-full min-h-0 flex-col overflow-hidden p-2">
+      <h3 className="mb-1 shrink-0 font-display text-sm text-accent">Fields</h3>
       {fields.length === 0 && <p className="text-xs text-muted-foreground">No fields active</p>}
-      <div className="space-y-1">
+      <div className="min-h-0 space-y-0.5 overflow-hidden">
         {fields.map((field) => <FieldRow key={field} field={field} count={counts[field]} tier={tiers[field]} onHighlight={onHighlight} />)}
       </div>
     </aside>

@@ -1,10 +1,21 @@
 import { useCallback, useEffect, useReducer, useState } from "react";
 import { Heart, Swords } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { COMBAT_FRAME_MS } from "@/game/combat";
+import {
+  MISSIONS,
+  readClears,
+  recordClear,
+  stageLabel,
+  starUnlocked,
+  type MissionId,
+  type MissionStar,
+} from "@/game/missions";
 import { initialState, placement, reducer } from "@/game/state";
 import { Board } from "./Board";
-import { Bench, Opponents, Shop, Synergies } from "./Panels";
-import { Sprite } from "./bits";
+import { ImpactHold } from "./impact-hold";
+import { Bench, MissionTrack, Opponents, Shop, Synergies } from "./Panels";
+import { Sprite, Stars } from "./bits";
 import { Digivolution } from "./Digivolution";
 import type { PokeType } from "@/game/data";
 
@@ -12,6 +23,7 @@ export function Game() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
   const [frame, setFrame] = useState(0);
   const [highlightField, setHighlightField] = useState<PokeType | null>(null);
+  const [clears, setClears] = useState(readClears);
   const combat = state.combat;
   const done = combat ? frame >= combat.frames.length - 1 : false;
   const evolution = state.digivolutions[0];
@@ -20,9 +32,14 @@ export function Game() {
   useEffect(() => {
     if (!combat) return;
     setFrame(0);
-    const id = setInterval(() => setFrame((f) => Math.min(f + 1, combat.frames.length - 1)), 55);
+    const id = setInterval(() => setFrame((f) => Math.min(f + 1, combat.frames.length - 1)), COMBAT_FRAME_MS);
     return () => clearInterval(id);
   }, [combat]);
+
+  useEffect(() => {
+    if (state.phase !== "over" || !state.missionCleared || !state.missionId) return;
+    setClears(recordClear(state.missionId, state.missionStar));
+  }, [state.phase, state.missionCleared, state.missionId, state.missionStar]);
 
   if (state.phase === "title") {
     return (
@@ -36,26 +53,95 @@ export function Game() {
           <p className="digi-code mb-2 text-xs">01000100 · DIGITAL WORLD · 01010100</p>
           <h1 className="digi-title font-display text-5xl md:text-7xl">Digi Tactics</h1>
           <p className="mx-auto mt-4 max-w-md text-muted-foreground">
-            Build a team, stack field bonuses, merge three of a kind, and outlast seven rival Tamers in auto-battles.
+            Build a team, stack field bonuses, merge three of a kind, and outlast the Digital World.
           </p>
-          <Button size="lg" className="mt-8 font-display" onClick={() => dispatch({ type: "NEW_GAME", seed: Date.now() >>> 0 })}>
-            Start game
-          </Button>
+          <div className="mt-8 flex flex-col items-center gap-3">
+            <Button size="lg" className="font-display" onClick={() => dispatch({ type: "NEW_GAME", seed: Date.now() >>> 0 })}>
+              Normal game
+            </Button>
+            <Button size="lg" variant="secondary" className="font-display" onClick={() => dispatch({ type: "OPEN_MISSIONS" })}>
+              Missions
+            </Button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (state.phase === "missions") {
+    return (
+      <main className="grid h-dvh place-items-center overflow-hidden p-6">
+        <div className="w-full max-w-4xl">
+          <div className="mb-6 text-center">
+            <p className="digi-code mb-2 text-xs">FILE ISLAND · SERVER · ODAIBA</p>
+            <h1 className="digi-title font-display text-4xl md:text-5xl">Missions</h1>
+            <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground">
+              Fixed battles from the anime. Clear a star to unlock the next. You keep your team between stages.
+            </p>
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            {MISSIONS.map((mission) => (
+              <MissionCard
+                key={mission.id}
+                id={mission.id}
+                title={mission.title}
+                boss={mission.boss}
+                text={mission.text}
+                defId={mission.bossPiece.defId}
+                star={mission.bossPiece.star}
+                stages={mission.stages.length}
+                cleared={clears[mission.id]}
+                onStart={(star) => dispatch({ type: "START_MISSION", id: mission.id, star, seed: Date.now() >>> 0 })}
+              />
+            ))}
+          </div>
+          <div className="mt-6 text-center">
+            <Button variant="ghost" onClick={() => dispatch({ type: "MAIN_MENU" })}>Back</Button>
+          </div>
         </div>
       </main>
     );
   }
 
   if (state.phase === "over") {
+    if (state.mode === "mission" && state.missionId) {
+      const mission = MISSIONS.find((item) => item.id === state.missionId);
+      const stage = stageLabel(state.missionId, state.missionStage);
+      return (
+        <main className="grid min-h-screen place-items-center p-6 text-center">
+          <div className="panel p-10">
+            <h1 className="font-display text-5xl text-accent">{state.missionCleared ? "Mission clear" : "Mission failed"}</h1>
+            <p className="mt-3 text-muted-foreground">
+              {state.missionCleared
+                ? `${mission?.boss ?? "The boss"} falls on ${state.missionStar} star.`
+                : `${stage.title} was as far as the team got.`}
+            </p>
+            <div className="mt-6 flex flex-col items-center gap-3">
+              <Button
+                size="lg"
+                className="font-display"
+                onClick={() => dispatch({ type: "START_MISSION", id: state.missionId!, star: state.missionStar, seed: Date.now() >>> 0 })}
+              >
+                Try again
+              </Button>
+              <Button variant="secondary" onClick={() => dispatch({ type: "OPEN_MISSIONS" })}>Missions</Button>
+            </div>
+          </div>
+        </main>
+      );
+    }
     const place = state.hp > 0 ? 1 : placement(state);
     return (
       <main className="grid min-h-screen place-items-center p-6 text-center">
         <div className="panel p-10">
           <h1 className="font-display text-5xl text-accent">{place === 1 ? "Digi Champion!" : `#${place} place`}</h1>
           <p className="mt-3 text-muted-foreground">You lasted {state.round - 1} rounds.</p>
-          <Button size="lg" className="mt-6 font-display" onClick={() => dispatch({ type: "NEW_GAME", seed: Date.now() >>> 0 })}>
-            Play again
-          </Button>
+          <div className="mt-6 flex flex-col items-center gap-3">
+            <Button size="lg" className="font-display" onClick={() => dispatch({ type: "NEW_GAME", seed: Date.now() >>> 0 })}>
+              Play again
+            </Button>
+            <Button variant="secondary" onClick={() => dispatch({ type: "MAIN_MENU" })}>Main menu</Button>
+          </div>
         </div>
       </main>
     );
@@ -65,25 +151,36 @@ export function Game() {
   const won = combat?.winner === 0;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-[1400px] flex-col gap-3 p-3">
-      <header className="panel flex items-center justify-between px-4 py-2">
-        <span className="flex items-baseline gap-3"><span className="digi-title font-display text-lg">Digi Tactics</span><span className="digi-code hidden text-[10px] md:inline">DIGITAL WORLD</span></span>
-        <span className="font-display">Round {state.round}</span>
+    <main className="mx-auto flex h-dvh max-h-dvh w-full max-w-[1400px] flex-col gap-2 overflow-hidden p-2">
+      <header className="panel flex shrink-0 items-center justify-between px-4 py-1.5">
+        <span className="flex items-baseline gap-3">
+          <button type="button" className="digi-title font-display text-lg" onClick={() => dispatch({ type: "MAIN_MENU" })}>Digi Tactics</button>
+          <span className="digi-code hidden text-[10px] md:inline">DIGITAL WORLD</span>
+        </span>
+        <span className="font-display">
+          {state.mode === "mission" && state.missionId
+            ? `Stage ${state.missionStage + 1}/${MISSIONS.find((mission) => mission.id === state.missionId)?.stages.length ?? 0}`
+            : `Round ${state.round}`}
+        </span>
         <span className="flex items-center gap-1 font-semibold"><Heart className="h-4 w-4 text-primary" /> {state.hp}</span>
       </header>
 
-      <div className="grid flex-1 grid-cols-[220px_1fr_200px] gap-3">
+      <div className="grid min-h-0 flex-1 grid-cols-[11rem_minmax(0,1fr)_10.5rem] gap-2">
         <Synergies state={state} onHighlight={setHighlightField} />
-        <div className="relative flex flex-col">
-          <div className="text-center text-sm text-muted-foreground">
-            {oppName ? <>vs <span className="font-semibold text-foreground">{oppName}</span></> : "Drag Digimon onto the green tiles"}
+        <div className="relative flex min-h-0 min-w-0 flex-col">
+          <div className="shrink-0 text-center text-xs text-muted-foreground">
+            {state.mode === "mission" && state.missionId
+              ? <>vs <span className="font-semibold text-foreground">{stageLabel(state.missionId, state.missionStage).title}</span></>
+              : oppName ? <>vs <span className="font-semibold text-foreground">{oppName}</span></> : "Drag Digimon onto the green tiles"}
             <span className="ml-3">Team {state.board.length}/{state.level}</span>
           </div>
-          <Board state={state} dispatch={dispatch} combat={combat} frame={frame} highlightField={highlightField} />
+          <ImpactHold combat={combat} frame={frame}>
+            <Board state={state} dispatch={dispatch} combat={combat} frame={frame} highlightField={highlightField} />
+          </ImpactHold>
           {state.phase === "planning" && (
-            <div className="mt-2 flex flex-col items-center gap-1">
-              {state.log && <p className="text-sm text-gold">{state.log}</p>}
-              <Button size="lg" className="font-display" disabled={state.board.length === 0} onClick={() => dispatch({ type: "FIGHT" })}>
+            <div className="flex shrink-0 flex-col items-center gap-1">
+              {state.log && <p className="max-w-full truncate text-xs text-gold">{state.log}</p>}
+              <Button className="font-display" disabled={state.board.length === 0} onClick={() => dispatch({ type: "FIGHT" })}>
                 <Swords /> Fight!
               </Button>
             </div>
@@ -97,12 +194,63 @@ export function Game() {
             </div>
           )}
         </div>
-        <Opponents state={state} />
+        {state.mode === "mission" && state.missionId ? <MissionTrack state={state} /> : <Opponents state={state} />}
       </div>
 
       <Bench state={state} dispatch={dispatch} highlightField={highlightField} />
       <Shop state={state} dispatch={dispatch} highlightField={highlightField} />
       {evolution && <Digivolution key={evolution.id} evolution={evolution} onComplete={completeEvolution} />}
     </main>
+  );
+}
+
+function MissionCard({
+  id,
+  title,
+  boss,
+  text,
+  defId,
+  star,
+  stages,
+  cleared,
+  onStart,
+}: {
+  id: MissionId;
+  title: string;
+  boss: string;
+  text: string;
+  defId: number;
+  star: number;
+  stages: number;
+  cleared: number;
+  onStart: (star: MissionStar) => void;
+}) {
+  return (
+    <article className="panel flex flex-col items-center p-4 text-center">
+      <Sprite id={defId} star={star} size={72} />
+      <h2 className="mt-2 font-display text-xl text-accent">{title}</h2>
+      <p className="text-sm font-semibold">{boss}</p>
+      <p className="mt-2 min-h-12 text-xs text-muted-foreground">{text}</p>
+      <p className="mt-2 text-[10px] uppercase tracking-wide text-muted-foreground">{stages} stages</p>
+      <div className="mt-3 flex gap-2">
+        {([1, 2, 3] as MissionStar[]).map((rank) => {
+          const open = starUnlocked(cleared, rank);
+          return (
+            <Button
+              key={rank}
+              size="sm"
+              variant={open ? "default" : "secondary"}
+              disabled={!open}
+              title={open ? `Play ${title} on ${rank} star` : `Clear ${rank - 1} star first`}
+              onClick={() => onStart(rank)}
+              data-mission={id}
+              data-star={rank}
+            >
+              <Stars n={rank} />
+            </Button>
+          );
+        })}
+      </div>
+    </article>
   );
 }

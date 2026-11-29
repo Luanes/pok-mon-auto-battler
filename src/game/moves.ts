@@ -1,184 +1,372 @@
 /** Signature moves and deterministic combat profiles, shared by cards and combat. */
-export type Fx = "fire" | "ice" | "thunder" | "water" | "leaf" | "dark" | "holy" | "steel" | "wind" | "poison" | "beam";
-export type SkillPattern = "single" | "burst" | "cone" | "line" | "chain" | "volley" | "drain" | "poison" | "freeze" | "heal" | "shield" | "nova";
-export type Projectile = "flame" | "crystal" | "bolt" | "waterjet" | "thorn" | "bat" | "feather" | "missile" | "crescent" | "sludge" | "laser" | "bubble" | "fish" | "card" | "star";
+import {
+  SPELL_LINES,
+  type Delivery,
+  type SpellElement,
+  type SpellOverride,
+  type SpellShape,
+} from "./spell-roster";
+
+export type Fx =
+  | "fire"
+  | "ice"
+  | "thunder"
+  | "water"
+  | "leaf"
+  | "dark"
+  | "holy"
+  | "steel"
+  | "wind"
+  | "poison"
+  | "beam";
+export type SkillPattern = Delivery;
+export type Projectile =
+  | "flame"
+  | "crystal"
+  | "bolt"
+  | "waterjet"
+  | "thorn"
+  | "bat"
+  | "feather"
+  | "missile"
+  | "crescent"
+  | "sludge"
+  | "laser"
+  | "bubble"
+  | "fish"
+  | "card"
+  | "star";
+
+const FX: Record<SpellElement, Fx> = {
+  fire: "fire",
+  water: "water",
+  ice: "ice",
+  lightning: "thunder",
+  wind: "wind",
+  nature: "leaf",
+  poison: "poison",
+  metal: "steel",
+  evil: "dark",
+  holy: "holy",
+};
+
+interface SpellDefaults extends SpellOverride {
+  dmg: number;
+  charge: number;
+  time?: number;
+  ticks?: number;
+  every?: number;
+  hop?: number;
+  spread?: number;
+  range?: number;
+  splash?: number;
+  delay?: number;
+  gap?: number;
+  step?: number;
+  pull?: number;
+  finish?: number;
+}
+
+/** Pixel-stage defaults from the spell lab. Damage here is relative, not applied twice on top of star power. */
+const DEFAULTS: Record<Delivery, SpellDefaults> = {
+  projectile: { shape: "orb", size: 30, speed: 1000, rate: 140, charge: 0.35, dmg: 100 },
+  barrage: {
+    from: "caster",
+    shape: "spear",
+    size: 14,
+    speed: 1200,
+    rate: 110,
+    stagger: 0.08,
+    charge: 0.35,
+    dmg: 70,
+  },
+  nova: { range: 700, time: 0.7, rate: 650, charge: 0.45, dmg: 80 },
+  wave: { speed: 650, rate: 1000, charge: 0.35, dmg: 100 },
+  geyser: { radius: 130, delay: 0.55, time: 0.55, rate: 700, splash: 0.6, charge: 0.35, dmg: 120 },
+  cloud: {
+    shape: "orb",
+    size: 24,
+    speed: 600,
+    rate: 70,
+    radius: 125,
+    time: 3,
+    ticks: 5,
+    every: 0.6,
+    charge: 0.4,
+    dmg: 30,
+  },
+  rift: {
+    radius: 160,
+    time: 1.8,
+    every: 0.45,
+    rate: 250,
+    pull: 0.55,
+    finish: 3,
+    charge: 0.5,
+    dmg: 60,
+  },
+  chain: { jumps: 3, hop: 0.17, charge: 0.35, dmg: 70 },
+  pierce: { shape: "spear", size: 24, speed: 1500, rate: 180, width: 44, charge: 0.45, dmg: 110 },
+  beam: { width: 20, time: 0.9, ticks: 4, rate: 500, charge: 0.45, dmg: 130 },
+  cone: { spread: 0.26, range: 780, time: 0.8, ticks: 4, rate: 600, charge: 0.35, dmg: 120 },
+  dash: { size: 26, dur: 0.22, hits: 1, charge: 0.25, dmg: 130 },
+  slam: { radius: 120, size: 28, charge: 0.35, dmg: 120, splash: 0.6 },
+  smite: { radius: 70, width: 50, charge: 0.45, dmg: 140, splash: 0.6 },
+  rain: {
+    shape: "orb",
+    size: 22,
+    speed: 900,
+    rate: 100,
+    count: 10,
+    stagger: 0.1,
+    radius: 75,
+    charge: 0.4,
+    dmg: 70,
+    splash: 0.5,
+  },
+  fissure: { gap: 62, step: 0.05, radius: 62, charge: 0.4, dmg: 100 },
+  aura: { time: 1.2, heal: 60, charge: 0.4, dmg: 0 },
+};
+
+/** Picture only. 1★ stays a small puff, 2★ reads clearly, 3★ is the full cast. */
+const SIZE_SCALE = [0.32, 0.68, 1.22];
+const RADIUS_SCALE = [0.4, 0.72, 1.12];
+const COUNT_SCALE = [0.35, 0.8, 1.55];
+
+export interface SpellVisual {
+  el: SpellElement;
+  run: Delivery;
+  shape: SpellShape;
+  size: number;
+  speed: number;
+  rate: number;
+  charge: number;
+  power: number;
+  radius: number;
+  time: number;
+  ticks: number;
+  every: number;
+  jumps: number;
+  hop: number;
+  width: number;
+  spread: number;
+  range: number;
+  hits: number;
+  dur: number;
+  count: number;
+  stagger: number;
+  delay: number;
+  gap: number;
+  step: number;
+  spin: number;
+  swirl: boolean;
+  from: "caster" | "sky";
+  arc: number;
+  ease: string;
+  pull: number;
+}
 
 export interface Move {
   name: string;
   fx: Fx;
+  element: SpellElement;
   pattern: SkillPattern;
   radius: number;
   targets: number;
   multiplier: number;
+  splash: number;
   duration: number;
-  projectile: Projectile;
+  /** Damage per second, as a fraction of move power, after the opening hit. */
+  dot: number;
+  heal: number;
+  shield: number;
+  healOnHit: number;
+  decay: number;
+  lane: number;
+  spread: number;
+  visual: SpellVisual;
 }
 
-const M: Record<number, [string, Fx]> = {
-  1: ["Pepper Breath", "fire"], 2: ["Blue Blaster", "ice"], 3: ["Poison Ivy", "leaf"], 4: ["Boom Bubble", "holy"],
-  5: ["Corona Knuckle", "fire"], 6: ["Gaoh Rush", "wind"], 7: ["Pyro Sphere", "fire"], 8: ["V-mon Head", "beam"],
-  9: ["Sticky Net", "leaf"], 10: ["Bunny Blast", "wind"], 11: ["Metal Cannon", "steel"], 12: ["Tear Shot", "water"],
-  13: ["Cat Punch", "holy"], 14: ["Blazing Ice", "ice"], 15: ["Spiral Twister", "fire"], 16: ["Diamond Storm", "beam"],
-  17: ["Feather Slash", "wind"], 18: ["Rolling Stone", "steel"], 19: ["Electric Shock", "thunder"], 20: ["Nectar Mist", "leaf"],
-  21: ["Rain of Pollen", "leaf"], 22: ["Rock Fist", "steel"], 23: ["Poison Thread", "poison"], 24: ["Super Shocker", "thunder"],
-  25: ["Electric Thread", "thunder"], 26: ["Inferno Tornado", "fire"], 27: ["Marching Fishes", "water"], 28: ["Bug Blaster", "dark"],
-  29: ["Night of Fire", "dark"], 30: ["Spiral Sword", "steel"], 31: ["Slide Blizzard", "ice"], 32: ["Poison Powder", "poison"],
-  33: ["Aqua Blaster", "water"], 34: ["Demon Darts", "dark"], 35: ["Scissor Claw", "water"], 36: ["Paraffin Shot", "fire"],
-  37: ["Bubble Hiccup", "water"], 38: ["Snow Ball", "ice"], 39: ["Nume-Sludge", "poison"], 40: ["Genocide Attack", "thunder"],
-  41: ["Party Time", "dark"], 42: ["Kick Thrash", "wind"], 43: ["Love Serenade", "dark"], 44: ["Smiley Bomb", "steel"],
-  45: ["Pummel Whack", "dark"], 46: ["Mist Breath", "ice"], 47: ["Fist of the Beast King", "beam"], 48: ["Gold Hammer", "water"],
-  49: ["Octopus Trap", "water"], 50: ["Matter Flinger", "poison"], 51: ["Holy Shot", "holy"], 52: ["Bubble Shower", "water"],
-  53: ["Meteor Squall", "holy"], 54: ["Fire Breath", "fire"], 55: ["Thunder Knuckle", "thunder"], 56: ["Death Claw", "dark"],
-  57: ["Fire Blast", "fire"], 58: ["Solar Ray", "holy"], 59: ["Frozen Claw", "ice"], 60: ["Hell's Hand", "dark"],
-  61: ["Justice Bullet", "steel"], 62: ["Spider Thread", "poison"], 63: ["Thunder Cloud", "thunder"], 64: ["Twin Beam", "beam"],
-  65: ["Desperado Blaster", "beam"],
+export const PATTERN_LABEL: Record<SkillPattern, string> = {
+  projectile: "Single target",
+  barrage: "All enemies",
+  nova: "Ring around caster",
+  wave: "Sweeps the board",
+  geyser: "Area eruption",
+  cloud: "Lingering area",
+  rift: "Pulls enemies in",
+  chain: "Chains between enemies",
+  pierce: "Piercing line",
+  beam: "Sustained beam",
+  cone: "Cone breath",
+  dash: "Melee dash",
+  slam: "Leap and slam",
+  smite: "Strike from above",
+  rain: "Area barrage",
+  fissure: "Ground line",
+  aura: "Heal and shield",
 };
 
-const PATTERNS: Record<SkillPattern, number[]> = {
-  single: [6, 8, 13, 35, 42, 45, 47],
-  burst: [7, 11, 22, 26, 36, 44, 53, 57],
-  cone: [1, 2, 15, 31, 52, 54],
-  line: [30, 40, 58, 64, 65],
-  chain: [19, 24, 55, 63],
-  volley: [10, 16, 17, 27, 34, 61],
-  drain: [28, 29, 41, 50, 56, 60],
-  poison: [21, 23, 32, 39, 43, 62],
-  freeze: [9, 14, 25, 38, 46, 49, 59],
-  heal: [3, 12, 20, 51],
-  shield: [18, 48],
-  nova: [4, 33, 37],
-};
-const PROJECTILES: Record<Fx, Projectile> = {
-  fire: "flame", ice: "crystal", thunder: "bolt", water: "waterjet", leaf: "thorn", dark: "bat",
-  holy: "feather", steel: "missile", wind: "crescent", poison: "sludge", beam: "laser",
-};
-export const PATTERN_LABEL: Record<SkillPattern, string> = {
-  single: "Heavy strike", burst: "Area explosion", cone: "Breath cone", line: "Piercing line",
-  chain: "Chain lightning", volley: "Multi-target volley", drain: "Life drain", poison: "Poison cloud",
-  freeze: "Immobilize", heal: "Healing wave", shield: "Team barrier", nova: "Radial shockwave",
-};
+function num(value: number | undefined, fallback = 0) {
+  return value ?? fallback;
+}
+
 export function moveOf(defId: number, star = 1): Move {
-  const m = M[defId];
-  const stage = Math.min(3, Math.max(1, star));
-  const pattern = FORM_PATTERNS[defId]?.[stage - 1] ?? (Object.keys(PATTERNS) as SkillPattern[]).find(k => PATTERNS[k].includes(defId)) ?? "single";
-  const fx = FORM_FX[defId]?.[stage - 1] ?? m?.[1] ?? "beam";
-  const projectile = defId === 27 ? (stage === 1 ? "fish" : "missile") : [4, 12, 37].includes(defId) ? "bubble" : defId === 53 ? "star" : defId === 60 && stage === 3 ? "card" : PROJECTILES[fx];
+  const stage = Math.min(3, Math.max(1, star)) - 1;
+  const spec = SPELL_LINES[defId - 1]?.[stage];
+  const name = spec?.[0] ?? "Digi Strike";
+  const element = spec?.[1] ?? "holy";
+  const pattern = spec?.[2] ?? "projectile";
+  const over = spec?.[3] ?? {};
+  const base = DEFAULTS[pattern];
+  const sizeScale = SIZE_SCALE[stage];
+  const radiusScale = RADIUS_SCALE[stage];
+  const merged = { ...base, ...over };
+  // Who gets hit stays the same at every star. The picture is what grows.
+  const pixelRadius = Math.round(num(merged.radius));
+  const width = Math.round(num(merged.width));
+  const spread = num(merged.spread);
+  const jumps = pattern === "chain" ? num(merged.jumps, 3) : 1;
+  const visual: SpellVisual = {
+    el: element,
+    run: pattern,
+    shape: merged.shape ?? "orb",
+    size: Math.round(num(merged.size, 24) * sizeScale),
+    speed: num(merged.speed, 900),
+    rate: Math.round(num(merged.rate, 120) * sizeScale),
+    charge: num(merged.charge, 0.35),
+    power: sizeScale,
+    radius: Math.round(pixelRadius * radiusScale),
+    time: num(merged.time, 0.8),
+    ticks: num(merged.ticks, 4),
+    every: num(merged.every, 0.45),
+    jumps,
+    hop: num(merged.hop, 0.17),
+    width: Math.round(width * sizeScale),
+    spread: spread * sizeScale,
+    range: num(merged.range, 700),
+    hits: num(merged.hits, 1),
+    dur: num(merged.dur, 0.22),
+    count: Math.round(num(merged.count, 10) * COUNT_SCALE[stage]),
+    stagger: num(merged.stagger, 0.08),
+    delay: num(merged.delay, 0.4),
+    gap: num(merged.gap, 62),
+    step: num(merged.step, 0.05),
+    spin: num(merged.spin),
+    swirl: Boolean(merged.swirl),
+    from: merged.from ?? "caster",
+    arc: num(merged.arc),
+    ease: merged.ease ?? "",
+    pull: num(merged.pull, 0.55),
+  };
+  const contact =
+    element === "poison" && ["projectile", "chain", "dash", "pierce", "beam"].includes(pattern);
+  const lingering = pattern === "cloud" || pattern === "rift";
+  const area =
+    pattern === "geyser" || pattern === "slam" || pattern === "smite" || pattern === "rain";
   return {
-    name: FORM_MOVES[defId]?.[stage - 1] ?? m?.[0] ?? "Digi Strike", fx, pattern, projectile,
-    radius: pattern === "nova" ? 2 : pattern === "cone" ? 3 : stage === 3 && ["burst", "poison"].includes(pattern) ? 2 : 1,
-    targets: stage + 1,
-    multiplier: pattern === "single" ? 1.6 : pattern === "drain" ? 1.1 : pattern === "line" ? 1 : pattern === "volley" ? 0.65 : pattern === "heal" ? 0 : 0.8,
-    duration: pattern === "poison" ? 4 : pattern === "freeze" ? 1 + stage * 0.25 : 0,
+    name,
+    fx: FX[element],
+    element,
+    pattern,
+    radius:
+      area || lingering
+        ? pattern === "rift"
+          ? 2
+          : pattern === "cloud"
+            ? pixelRadius >= 140
+              ? 2
+              : 1
+            : pattern === "geyser" && pixelRadius >= 160
+              ? 2
+              : 1
+        : 0,
+    targets: jumps,
+    multiplier: base.dmg / 100,
+    splash: pattern === "rain" ? 0.5 : area ? 0.6 : 1,
+    duration: pattern === "cloud" ? visual.time : lingering || contact ? 1.8 : 0,
+    dot: pattern === "cloud" || pattern === "rift" ? 0.15 : contact ? 0.14 : 0,
+    heal: pattern === "aura" ? 0.5 : 0,
+    shield: pattern === "aura" ? 0.6 : 0,
+    healOnHit: pattern !== "aura" && over.heal ? over.heal / 100 : 0,
+    decay: pattern === "chain" ? 0.8 : 1,
+    lane:
+      pattern === "fissure"
+        ? 0.5
+        : pattern === "pierce" || pattern === "beam"
+          ? width >= 70
+            ? 0.9
+            : width < 30
+              ? 0.35
+              : 0.5
+          : 0,
+    spread: pattern === "cone" ? spread : 0,
+    visual,
   };
 }
 
-const FORM_MOVES: Record<number, [string, string, string]> = {
-  1: ["Bubble Blow", "Pepper Breath", "Mega Flame"],
-  2: ["Bubble Blow", "Blue Blaster", "Howling Blaster"],
-  3: ["Healing Bubbles", "Poison Ivy", "Needle Spray"],
-  4: ["Bubble Blow", "Boom Bubble", "Hand of Fate"],
-  7: ["Hot Bite", "Pyro Sphere", "Exhaust Flame"],
-  10: ["Bubble Blow", "Bunny Blast", "Gatling Arm"],
-  16: ["Diamond Storm", "Fox Tail Inferno", "Talisman of Light"],
-  19: ["Electric Shock", "Ice Blast", "Thunder Javelin"],
-  27: ["Marching Fishes", "Harpoon Torpedo", "Vulcan's Hammer"],
-  56: ["Death Claw", "Night Raid", "Venom Infusion"],
-  57: ["Fire Blast", "Dark Shot", "Infinity Cannon"],
-  60: ["Hell's Hand", "Shadow Scythe", "Trump Sword"],
-  64: ["Twin Beam", "Plug Bomb", "Black Rain"],
-  65: ["Desperado Blaster", "Mega Death", "Positron Laser"],
-  5: ["Corona Spark", "Corona Knuckle", "Flame Dive"],
-  6: ["Puppy Rush", "Double Backhand", "Spiral Blow"],
-  8: ["Bubble Blow", "V-mon Head", "V-Breath Arrow"],
-  9: ["Sticky Net", "Sticky Thread", "Spiking Strike"],
-  11: ["Metal Drop", "Metal Cannon", "Power Metal"],
-  12: ["Moon Bubbles", "Tear Shot", "Moon Night Bomb"],
-  13: ["Heart Bubbles", "Puppy Howling", "Cat Punch"],
-  14: ["Bubble Blow", "Blazing Ice", "Destroy Voice"],
-  15: ["Spiral Twister", "Meteor Wing", "Shadow Wing"],
-  17: ["Feather Slash", "Blast Rings", "Static Force"],
-  18: ["Rolling Guard", "Tail Hammer", "Justice Beam"],
-  20: ["Nectar Mist", "Sunshine Beam", "Lila Shower"],
-  21: ["Rain of Pollen", "Poison Ivy", "Spiral Flower"],
-  22: ["Rock Fist", "Iceball Bomb", "Cosmic Stone"],
-  23: ["Poison Thread", "Twin Sickles", "Golden Fist"],
-  24: ["Super Shocker", "Electro Shocker", "Horn Buster"],
-  25: ["Electric Thread", "Scissor Claw", "Double Scissor Claw"],
-  26: ["Inferno Tornado", "Petra Fire", "Sonic Destroyer"],
-  28: ["Crazy Giggle", "Data Crusher", "Hell's Grenade"],
-  29: ["Bada Boom", "Nightmare Shocker", "Crazy Sonic"],
-  30: ["Darkness Gear", "Destruction Grenade", "Spiral Sword"],
-  31: ["Slide Blizzard", "Pulse Blast", "Tidal Wave"],
-  32: ["Poison Powder", "Branch Drain", "Cherry Bomb"],
-  33: ["Black Pearl", "Hydro Pressure", "Aqua Blaster"],
-  34: ["Demon Darts", "Crimson Claw", "Desolation Claw"],
-  35: ["Scissor Claw", "Twin Neptune", "Poison Pierce"],
-  36: ["Paraffin Shot", "Flame Tail", "Volcanic Voice"],
-  37: ["Bubble Hiccup", "Symphony Crusher", "Musical Fist"],
-  38: ["Snow Ball", "Subzero Ice Punch", "Animal Nail"],
-  39: ["Nume-Sludge", "Breath of Decay", "Junk Chunk"],
-  40: ["Crack Bite", "Spinning Needle", "Genocide Attack"],
-  41: ["Spiral Edge", "Deadly Shade", "Dark Deluge"],
-  42: ["Mega Dash Impact", "Jewel of Fire", "Mystic Break"],
-  43: ["Sludge Toss", "Love Serenade", "Dark Network"],
-  44: ["Smiley Bomb", "Smiley Bomb", "Energy Bomb"],
-  45: ["Pummel Whack", "Nightmare Syndrome", "Golden Flame"],
-  46: ["Nightmare Syndrome", "Tusk Crusher", "Spiral Bone"],
-  47: ["Fist of the Beast King", "Cyclone Kick", "Twin Fang"],
-  48: ["Gold Hammer", "Moon Fang", "Mega Water Jet"],
-  49: ["Octopus Trap", "Forbidden Trident", "King's Bite"],
-  50: ["Matter Flinger", "Abduction Beam", "Brain Rupture"],
-  51: ["Holy Shot", "Fairy Tail", "Hung On Death"],
-  52: ["Bubble Shower", "Brachio Bubble", "Sorrow Blue"],
-  53: ["Meteor Squall", "Super Meteor Squall", "Eden's Javelin"],
-  54: ["Fire Breath", "Tri-Horn Attack", "Dino Cannon"],
-  55: ["Thunder Knuckle", "Deadly Bomb", "Needle Squall"],
-  58: ["Solar Ray", "Deva Blade", "Hunting Knife"],
-  59: ["Frozen Claw", "Darkness Wave", "Phantom Pain"],
-  61: ["Justice Bullet", "Time Destroyer", "Bullet Hammer"],
-  62: ["Poison Thread", "Spider Thread", "Electric Bind"],
-  63: ["Thunder Cloud", "Snake Bandage", "Necro Mist"],
-};
-
-const FORM_PATTERNS: Record<number, [SkillPattern, SkillPattern, SkillPattern]> = {
-  1: ['burst','cone','cone'], 3: ['heal','poison','volley'], 4: ['nova','burst','line'],
-  8: ['burst','single','line'], 9: ['freeze','freeze','single'], 13: ['heal','freeze','single'],
-  18: ['shield','single','line'], 20: ['heal','line','heal'], 22: ['single','burst','burst'],
-  23: ['poison','single','single'], 25: ['freeze','single','single'], 28: ['drain','freeze','burst'],
-  30: ['volley','burst','line'], 32: ['poison','drain','burst'], 34: ['volley','drain','cone'],
-  35: ['single','single','poison'], 38: ['freeze','freeze','single'], 40: ['single','volley','volley'],
-  43: ['poison','nova','chain'], 45: ['single','freeze','cone'], 46: ['freeze','single','volley'],
-  48: ['shield','line','line'], 53: ['burst','burst','line'], 54: ['cone','single','line'],
-  55: ['chain','burst','volley'], 57: ['cone','burst','line'], 58: ['line','single','single'],
-  59: ['freeze','cone','drain'], 60: ['drain','single','volley'], 61: ['volley','freeze','single'],
-  63: ['chain','freeze','poison'], 64: ['line','burst','burst'], 65: ['volley','burst','line'],
-};
-const FORM_FX: Record<number, [Fx,Fx,Fx]> = {
-  4: ['holy','wind','holy'], 13: ['holy','holy','steel'], 16: ['beam','fire','holy'],
-  19: ['thunder','ice','thunder'], 22: ['steel','ice','steel'], 25: ['thunder','steel','steel'],
-  26: ['fire','fire','thunder'], 27: ['water','steel','thunder'], 30: ['dark','steel','steel'],
-  31: ['ice','water','water'], 32: ['poison','leaf','leaf'], 34: ['dark','dark','beam'],
-  35: ['steel','water','poison'], 38: ['ice','ice','steel'], 40: ['steel','wind','fire'],
-  42: ['wind','thunder','holy'], 45: ['dark','dark','fire'], 46: ['dark','steel','steel'],
-  48: ['water','steel','water'], 54: ['fire','steel','steel'], 55: ['thunder','steel','steel'],
-  58: ['holy','steel','steel'], 59: ['ice','dark','poison'], 61: ['steel','holy','steel'],
-  62: ['poison','poison','thunder'], 63: ['thunder','dark','poison'],
-};
-
 export function skillDescription(move: Move, power: number): string {
   const d = Math.round(power * move.multiplier);
+  const splash = Math.round(d * move.splash);
+  const perSecond = Math.round(power * move.dot);
+  const hex = `${move.radius} hex${move.radius === 1 ? "" : "es"}`;
+  let text: string;
   switch (move.pattern) {
-    case "single": return `Strikes the nearest enemy for ${d} damage.`;
-    case "burst": return `Explodes on the target, dealing ${d} damage to enemies within ${move.radius} hex${move.radius > 1 ? "es" : ""}.`;
-    case "cone": return `Breathes a ${move.radius}-hex cone toward the target, dealing ${d} damage to every enemy caught in it.`;
-    case "line": return `Pierces the board toward the target, dealing ${d} damage to every enemy along the beam.`;
-    case "chain": return `Lightning jumps to ${move.targets} nearby enemies, dealing ${d} damage each. Jumps reach 3 hexes.`;
-    case "volley": return `Fires at up to ${move.targets} different enemies, dealing ${d} damage to each.`;
-    case "drain": return `Deals ${d} damage and heals for 60% of actual HP damage dealt.`;
-    case "poison": return `Poisons enemies within ${move.radius} hex${move.radius > 1 ? "es" : ""}: ${d} damage plus ${Math.round(power * 0.18)} damage per second for ${move.duration}s.`;
-    case "freeze": return `Deals ${d} damage and immobilizes the target for ${move.duration}s, preventing movement, attacks and casts.`;
-    case "heal": return `Heals the ${move.targets} most injured allies for ${Math.round(power * 0.9)} HP each.`;
-    case "shield": return `Gives self and allies within 1 hex a ${Math.round(power * 1.2)} HP barrier; then deals ${Math.round(power * 0.4)} damage to the target.`;
-    case "nova": return `Sends a shockwave around the target, dealing ${d} damage within ${move.radius} hexes and slowing attacks by 30% for 2s.`;
+    case "projectile":
+      text = `Hits the target for ${d} damage.`;
+      break;
+    case "dash":
+      text = `Dashes into the target for ${d} damage.`;
+      break;
+    case "barrage":
+      text = `Fires at every enemy for ${d} damage each.`;
+      break;
+    case "nova":
+      text = `Bursts around the caster, dealing ${d} damage to every enemy.`;
+      break;
+    case "wave":
+      text = `Sweeps the board for ${d} damage to every enemy.`;
+      break;
+    case "geyser":
+      text = `Erupts under the target for ${d} damage, and ${splash} to other enemies within ${hex}.`;
+      break;
+    case "slam":
+      text = `Leaps onto the target for ${d} damage, and ${splash} to other enemies within ${hex}.`;
+      break;
+    case "smite":
+      text = `Strikes from above for ${d} damage, and ${splash} to other enemies within ${hex}.`;
+      break;
+    case "rain":
+      text = `Rains on the target for ${d} damage, and ${splash} to other enemies within ${hex}.`;
+      break;
+    case "cloud":
+      text = `Covers enemies within ${hex} for ${d} damage, then ${perSecond} damage per second for ${move.duration}s.`;
+      break;
+    case "rift":
+      text = `Pulls enemies within ${hex} toward the target for ${d} damage, then ${perSecond} damage per second for ${move.duration}s.`;
+      break;
+    case "chain":
+      text = `Chains through ${move.targets} enemies for ${d} damage, losing 20% with each jump.`;
+      break;
+    case "pierce":
+      text = `Pierces enemies in a line for ${d} damage.`;
+      break;
+    case "beam":
+      text = `Fires a beam through enemies in a line for ${d} damage.`;
+      break;
+    case "fissure":
+      text = `Splits the ground toward the target for ${d} damage to enemies in the line.`;
+      break;
+    case "cone":
+      text = `Breathes a narrow cone toward the target for ${d} damage.`;
+      break;
+    case "aura":
+      text = `Heals the caster for ${Math.round(power * move.heal)} and grants a ${Math.round(power * move.shield)} barrier.`;
+      break;
   }
+  if (move.dot && move.pattern !== "cloud" && move.pattern !== "rift")
+    text += ` Poison lingers for ${perSecond} damage per second over ${move.duration}s.`;
+  if (move.healOnHit)
+    text += ` Heals the caster for ${Math.round(power * move.healOnHit)} per enemy hit.`;
+  return text;
 }
