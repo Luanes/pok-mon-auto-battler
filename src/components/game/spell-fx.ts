@@ -626,7 +626,8 @@ export function mountSpells(host: HTMLElement) {
         });
       }
     } else if (el === "wind") {
-      for (let i = 0; i < 2; i++) ring(x, y, E.colors[1], 10, (80 + i * 40) * power, 0.4 + i * 0.12, 5);
+      for (let i = 0; i < 2; i++)
+        ring(x, y, E.colors[1], 10, (80 + i * 40) * power, 0.4 + i * 0.12, 5);
       for (let i = 0; i < n; i++) {
         const a = ang(),
           sp = rnd(120, 360);
@@ -794,6 +795,11 @@ export function mountSpells(host: HTMLElement) {
     const connect = (actor: SpellActor, power = 1) => impact(s, actor, power, tell);
     const { caster, target, enemies } = cast;
     const start = muzzle(caster, target);
+    const cover = (origin: { x: number; y: number }) => {
+      let far = 40 * Math.max(k, 0.6);
+      for (const m of enemies) far = Math.max(far, Math.hypot(m.x - origin.x, m.y - origin.y) + 20);
+      return far;
+    };
     if (s.run === "projectile") {
       charge(s.el, start, s.charge, 36, () =>
         fly(
@@ -909,7 +915,7 @@ export function mountSpells(host: HTMLElement) {
               },
               onComplete() {
                 enemies.forEach((m) => connect(m, m === target ? 1 : 0.7));
-                ring(target.x, target.y, ELEMENTS[s.el].colors[1], 8 * k, 64 * k, 0.35, 6);
+                ring(target.x, target.y, ELEMENTS[s.el].colors[1], 8 * k, cover(target), 0.35, 6);
                 caster.release(0.22);
               },
             }),
@@ -917,9 +923,13 @@ export function mountSpells(host: HTMLElement) {
           return;
         }
         if (s.run === "rain") {
+          const area = cover(target);
           for (let i = 0; i < s.count; i++)
             later(sec(i * s.stagger), () => {
-              const p = { x: target.x + rnd(-70, 70) * k, y: target.y + rnd(-50, 50) * k };
+              const p = {
+                x: target.x + rnd(-1, 1) * area,
+                y: target.y + rnd(-0.7, 0.7) * area,
+              };
               fly(
                 makeProj(s.shape, s.el, s.size * 0.7),
                 s,
@@ -936,7 +946,13 @@ export function mountSpells(host: HTMLElement) {
             });
           return;
         }
-        marker(target.x, target.y, (s.run === "smite" ? 34 : 52) * k, ELEMENTS[s.el].colors[1], 0.35);
+        marker(
+          target.x,
+          target.y,
+          (s.run === "smite" ? 34 : 52) * k,
+          ELEMENTS[s.el].colors[1],
+          0.35,
+        );
         later(0.16, () => {
           if (s.run === "smite" && s.el === "lightning") {
             for (let i = 0; i < 3; i++)
@@ -971,7 +987,7 @@ export function mountSpells(host: HTMLElement) {
                 size1: 4 * k,
               });
           }
-          ring(target.x, target.y, ELEMENTS[s.el].colors[1], 8 * k, 58 * k, 0.3, 6);
+          ring(target.x, target.y, ELEMENTS[s.el].colors[1], 8 * k, cover(target), 0.3, 6);
           enemies.forEach((m) => connect(m, m === target ? 1 : 0.7));
         });
       });
@@ -981,6 +997,7 @@ export function mountSpells(host: HTMLElement) {
           arc: -70,
           onEnd() {
             hitFx(s.el, target.x, target.y, 1);
+            const area = cover(target);
             const state = { t: 0 };
             track(
               gsap.to(state, {
@@ -990,7 +1007,7 @@ export function mountSpells(host: HTMLElement) {
                   for (let i = 0; i < 2; i++) {
                     if (s.swirl) {
                       const a = performance.now() / 90,
-                        r = (36 + rnd(0, 20)) * k;
+                        r = area * rnd(0.45, 0.9);
                       puff(s.el, target.x + Math.cos(a) * r, target.y + Math.sin(a) * r * 0.4, {
                         life: 0.7,
                         vy: -rnd(40, 120),
@@ -999,7 +1016,7 @@ export function mountSpells(host: HTMLElement) {
                         rise: 0,
                       });
                     } else
-                      puff(s.el, target.x + rnd(-40, 40) * k, target.y + rnd(-24, 24) * k, {
+                      puff(s.el, target.x + rnd(-1, 1) * area, target.y + rnd(-0.6, 0.6) * area, {
                         life: 0.8,
                         vy: -rnd(8, 30),
                         size0: 18 * k,
@@ -1018,6 +1035,7 @@ export function mountSpells(host: HTMLElement) {
         const core = makeProj("orb", s.el, 48 * k);
         core.node.position.set(target.x, target.y);
         fx.addChild(core.node);
+        const area = cover(target);
         const state = { t: 0 };
         track(
           gsap.to(state, {
@@ -1026,7 +1044,7 @@ export function mountSpells(host: HTMLElement) {
             onUpdate() {
               for (let i = 0; i < 3; i++) {
                 const a = rnd(0, Math.PI * 2),
-                  r = rnd(40, 90) * k,
+                  r = rnd(area * 0.35, area),
                   cx = Math.cos(a),
                   cy = Math.sin(a);
                 puff(s.el, target.x + cx * r, target.y + cy * r, {

@@ -60,7 +60,7 @@ export function skillTargets<T extends SkillUnit>(
 ): T[] {
   if (move.pattern === "aura") return [caster];
   if (move.pattern === "barrage" || move.pattern === "wave" || move.pattern === "nova")
-    return nearest(caster, enemies);
+    return nearest(caster, enemies).slice(0, move.targets);
   if (move.pattern === "chain") {
     const result = [target];
     while (result.length < move.targets) {

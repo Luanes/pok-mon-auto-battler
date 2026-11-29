@@ -47,7 +47,10 @@ describe("signature skill rules", () => {
       near = unit("near", 2, 4),
       far = unit("far", 0, 0);
     expect(
-      skillTargets(moveOf(13), caster, target, [target, near, far], [caster]).map((u) => u.uid),
+      skillTargets(moveOf(13, 1), caster, target, [target, near, far], [caster]).map((u) => u.uid),
+    ).toEqual(["target", "near"]);
+    expect(
+      skillTargets(moveOf(13, 2), caster, target, [target, near, far], [caster]).map((u) => u.uid),
     ).toEqual(["target", "near", "far"]);
   });
   it("an aura heals and shields the caster only", () => {
@@ -67,10 +70,14 @@ describe("signature skill rules", () => {
         patterns.add(move.pattern);
       }
       expect(new Set(forms.map((move) => move.pattern)).size).toBe(1);
-      expect(forms[0].radius).toBe(forms[2].radius);
-      expect(forms[0].targets).toBe(forms[2].targets);
-      expect(forms[0].spread).toBe(forms[2].spread);
-      expect(forms[0].lane).toBe(forms[2].lane);
+      if (forms[2].radius > 0) expect(forms[2].radius).toBeGreaterThan(forms[0].radius);
+      else expect(forms[0].radius).toBe(0);
+      if (forms[2].targets > 1) expect(forms[2].targets).toBeGreaterThan(forms[0].targets);
+      else expect(forms[2].targets).toBe(forms[0].targets);
+      if (forms[2].spread > 0) expect(forms[2].spread).toBeGreaterThan(forms[0].spread);
+      else expect(forms[0].spread).toBe(0);
+      if (forms[2].lane > 0) expect(forms[2].lane).toBeGreaterThan(forms[0].lane);
+      else expect(forms[0].lane).toBe(0);
       expect(forms[2].visual.size).toBeGreaterThan(forms[0].visual.size);
       expect(forms[2].visual.power).toBeGreaterThan(forms[0].visual.power);
     }
@@ -88,10 +95,25 @@ describe("signature skill rules", () => {
     expect(moveOf(7, 1).visual.power).toBeLessThan(0.4);
     expect(moveOf(7, 2).visual.power).toBeGreaterThan(0.6);
     expect(moveOf(7, 3).visual.power).toBeGreaterThan(1);
-    expect(moveOf(7, 1).spread).toBe(moveOf(7, 3).spread);
+    expect(moveOf(7, 1).spread).toBeLessThan(moveOf(7, 3).spread);
     expect(moveOf(57, 1).pattern).toBe("beam");
     expect(moveOf(57, 3).pattern).toBe("beam");
     expect(moveOf(57, 1).name).not.toBe(moveOf(57, 3).name);
+    expect(moveOf(9, 1).multiplier).toBeGreaterThan(moveOf(1, 1).multiplier);
+    expect(moveOf(1, 1).multiplier).toBeGreaterThan(moveOf(27, 1).multiplier);
+    expect(moveOf(1, 1).multiplier).toBeGreaterThan(moveOf(3, 1).multiplier);
+    expect(moveOf(27, 1).splash).toBeLessThan(1);
+    expect(moveOf(3, 1).splash).toBe(1);
+  });
+  it("reach grows from a small cast to a huge one", () => {
+    expect(moveOf(27, 1).radius).toBe(1);
+    expect(moveOf(27, 2).radius).toBe(2);
+    expect(moveOf(27, 3).radius).toBe(3);
+    expect([1, 2, 3].map((star) => moveOf(3, star).targets)).toEqual([2, 3, 5]);
+    expect([1, 2, 3].map((star) => moveOf(13, star).targets)).toEqual([2, 3, 5]);
+    expect([1, 2, 3].map((star) => moveOf(59, star).targets)).toEqual([3, 5, 7]);
+    expect(moveOf(58, 1).lane).toBeGreaterThan(moveOf(6, 1).lane);
+    expect(moveOf(58, 3).lane).toBeGreaterThan(moveOf(58, 1).lane);
   });
   it("replays the entire varied fight identically from a shared seed", () => {
     const home = [
@@ -121,14 +143,22 @@ describe("signature skill rules", () => {
     expect(after?.poisoned).toBe(true);
     expect(after?.hp).toBeLessThan(before?.hp ?? 0);
   });
-  it("a rift reaches enemies two hexes away and steps them into an open hex", () => {
+  it("a rift's pull grows with the star and steps enemies into an open hex", () => {
     const caster = unit("caster", 4, 3),
       target = unit("target", 2, 3),
       near = unit("near", 2, 4),
+      mid = unit("mid", 2, 5),
       far = unit("far", 0, 0);
     expect(
-      skillTargets(moveOf(28), caster, target, [target, near, far], [caster]).map((u) => u.uid),
+      skillTargets(moveOf(28, 1), caster, target, [target, near, mid, far], [caster]).map(
+        (u) => u.uid,
+      ),
     ).toEqual(["target", "near"]);
+    expect(
+      skillTargets(moveOf(28, 2), caster, target, [target, near, mid, far], [caster]).map(
+        (u) => u.uid,
+      ),
+    ).toEqual(["target", "near", "mid"]);
     const dest = unit("dest", 2, 3),
       pulled = unit("pulled", 2, 5);
     expect(pullHex(pulled, dest, 8, 7, () => false)).toEqual({ row: 2, col: 4 });

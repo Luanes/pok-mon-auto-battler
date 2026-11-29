@@ -132,6 +132,34 @@ const DEFAULTS: Record<Delivery, SpellDefaults> = {
 const SIZE_SCALE = [0.32, 0.68, 1.22];
 const RADIUS_SCALE = [0.4, 0.72, 1.12];
 const COUNT_SCALE = [0.35, 0.8, 1.55];
+/** Who the skill reaches. 1★ is small, 2★ is the readable cast, 3★ is huge. */
+const HEX_RADIUS = [1, 2, 3];
+const VOLLEY_TARGETS = [2, 3, 5];
+const CHAIN_TARGETS = [2, 3, 5];
+const LONG_CHAIN_TARGETS = [3, 5, 7];
+const LANE = [0.35, 0.55, 0.9];
+const WIDE_LANE = [0.55, 0.9, 1.25];
+const CONE = [0.16, 0.28, 0.48];
+/** Single-target hits harder than one strike from a blast, volley, or line. */
+const MULTIPLIER: Record<Delivery, number> = {
+  projectile: 1.55,
+  dash: 1.7,
+  pierce: 1.2,
+  beam: 1.2,
+  fissure: 1.2,
+  cone: 1.2,
+  geyser: 1,
+  slam: 1,
+  smite: 1,
+  rain: 1,
+  barrage: 0.7,
+  nova: 0.7,
+  wave: 0.7,
+  chain: 0.9,
+  cloud: 0.4,
+  rift: 0.7,
+  aura: 0,
+};
 
 export interface SpellVisual {
   el: SpellElement;
@@ -222,11 +250,21 @@ export function moveOf(defId: number, star = 1): Move {
   const sizeScale = SIZE_SCALE[stage];
   const radiusScale = RADIUS_SCALE[stage];
   const merged = { ...base, ...over };
-  // Who gets hit stays the same at every star. The picture is what grows.
   const pixelRadius = Math.round(num(merged.radius));
   const width = Math.round(num(merged.width));
   const spread = num(merged.spread);
-  const jumps = pattern === "chain" ? num(merged.jumps, 3) : 1;
+  const longChain = num(merged.jumps, 3) >= 5;
+  const jumps = pattern === "chain" ? (longChain ? LONG_CHAIN_TARGETS : CHAIN_TARGETS)[stage] : 1;
+  const volley = pattern === "barrage" || pattern === "nova" || pattern === "wave";
+  const blast =
+    pattern === "geyser" ||
+    pattern === "slam" ||
+    pattern === "smite" ||
+    pattern === "rain" ||
+    pattern === "cloud" ||
+    pattern === "rift";
+  const line = pattern === "pierce" || pattern === "beam" || pattern === "fissure";
+  const cone = pattern === "cone" ? CONE[stage] : 0;
   const visual: SpellVisual = {
     el: element,
     run: pattern,
@@ -243,7 +281,7 @@ export function moveOf(defId: number, star = 1): Move {
     jumps,
     hop: num(merged.hop, 0.17),
     width: Math.round(width * sizeScale),
-    spread: spread * sizeScale,
+    spread: cone || spread * sizeScale,
     range: num(merged.range, 700),
     hits: num(merged.hits, 1),
     dur: num(merged.dur, 0.22),
@@ -262,45 +300,23 @@ export function moveOf(defId: number, star = 1): Move {
   const contact =
     element === "poison" && ["projectile", "chain", "dash", "pierce", "beam"].includes(pattern);
   const lingering = pattern === "cloud" || pattern === "rift";
-  const area =
-    pattern === "geyser" || pattern === "slam" || pattern === "smite" || pattern === "rain";
   return {
     name,
     fx: FX[element],
     element,
     pattern,
-    radius:
-      area || lingering
-        ? pattern === "rift"
-          ? 2
-          : pattern === "cloud"
-            ? pixelRadius >= 140
-              ? 2
-              : 1
-            : pattern === "geyser" && pixelRadius >= 160
-              ? 2
-              : 1
-        : 0,
-    targets: jumps,
-    multiplier: base.dmg / 100,
-    splash: pattern === "rain" ? 0.5 : area ? 0.6 : 1,
+    radius: blast ? HEX_RADIUS[stage] : 0,
+    targets: volley ? VOLLEY_TARGETS[stage] : jumps,
+    multiplier: MULTIPLIER[pattern],
+    splash: blast && pattern !== "cloud" && pattern !== "rift" ? 0.55 : 1,
     duration: pattern === "cloud" ? visual.time : lingering || contact ? 1.8 : 0,
     dot: pattern === "cloud" || pattern === "rift" ? 0.15 : contact ? 0.14 : 0,
     heal: pattern === "aura" ? 0.5 : 0,
     shield: pattern === "aura" ? 0.6 : 0,
     healOnHit: pattern !== "aura" && over.heal ? over.heal / 100 : 0,
     decay: pattern === "chain" ? 0.8 : 1,
-    lane:
-      pattern === "fissure"
-        ? 0.5
-        : pattern === "pierce" || pattern === "beam"
-          ? width >= 70
-            ? 0.9
-            : width < 30
-              ? 0.35
-              : 0.5
-          : 0,
-    spread: pattern === "cone" ? spread : 0,
+    lane: line ? (width >= 70 ? WIDE_LANE : LANE)[stage] : 0,
+    spread: cone,
     visual,
   };
 }
@@ -319,13 +335,13 @@ export function skillDescription(move: Move, power: number): string {
       text = `Dashes into the target for ${d} damage.`;
       break;
     case "barrage":
-      text = `Fires at every enemy for ${d} damage each.`;
+      text = `Fires at the nearest ${move.targets} enemies for ${d} damage each.`;
       break;
     case "nova":
-      text = `Bursts around the caster, dealing ${d} damage to every enemy.`;
+      text = `Bursts toward the nearest ${move.targets} enemies for ${d} damage each.`;
       break;
     case "wave":
-      text = `Sweeps the board for ${d} damage to every enemy.`;
+      text = `Sweeps the nearest ${move.targets} enemies for ${d} damage each.`;
       break;
     case "geyser":
       text = `Erupts under the target for ${d} damage, and ${splash} to other enemies within ${hex}.`;

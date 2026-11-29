@@ -60,7 +60,7 @@ const LINE_ROLE: [CombatRole, Pace][] = [
   ["caster", "quick"], // Coronamon
   ["assassin", "quick"], // Gaomon
   ["brawler", "heavy"], // Guilmon
-  ["ranger", "steady"], // V-mon
+  ["brawler", "steady"], // V-mon
   ["assassin", "quick"], // Wormmon
   ["ranger", "quick"], // Terriermon
   ["channeler", "steady"], // Dorumon
@@ -68,7 +68,7 @@ const LINE_ROLE: [CombatRole, Pace][] = [
   ["assassin", "quick"], // Tailmon
   ["assassin", "heavy"], // Lopmon
   ["ranger", "heavy"], // Birdramon
-  ["caster", "steady"], // Renamon
+  ["brawler", "steady"], // Renamon
   ["ranger", "steady"], // Aquilamon
   ["guard", "heavy"], // Ankylomon
   ["ranger", "steady"], // Seadramon
@@ -88,16 +88,16 @@ const LINE_ROLE: [CombatRole, Pace][] = [
   ["guard", "steady"], // Shellmon
   ["assassin", "steady"], // Devidramon
   ["assassin", "steady"], // Scorpiomon
-  ["guard", "heavy"], // Volcamon
-  ["guard", "heavy"], // ShogunGekomon
+  ["ranger", "heavy"], // Volcamon
+  ["ranger", "heavy"], // ShogunGekomon
   ["brawler", "steady"], // Frigimon
   ["guard", "steady"], // Raremon
   ["ranger", "steady"], // Airdramon
   ["caster", "heavy"], // Marinedevimon
   ["ranger", "heavy"], // Eaglemon
-  ["caster", "quick"], // Etemon
-  ["ranger", "quick"], // Mamemon
-  ["caster", "heavy"], // Digitamamon
+  ["brawler", "quick"], // Etemon
+  ["brawler", "quick"], // Mamemon
+  ["brawler", "heavy"], // Digitamamon
   ["guard", "heavy"], // Mammothmon
   ["brawler", "quick"], // Leomon
   ["guard", "heavy"], // JumboGamemon
@@ -109,7 +109,7 @@ const LINE_ROLE: [CombatRole, Pace][] = [
   ["ranger", "heavy"], // Triceramon
   ["caster", "steady"], // Giromon
   ["caster", "heavy"], // Myotismon
-  ["ranger", "heavy"], // Machinedramon
+  ["brawler", "heavy"], // Machinedramon
   ["brawler", "heavy"], // Vajramon
   ["caster", "quick"], // LadyDevimon
   ["channeler", "quick"], // Piedmon

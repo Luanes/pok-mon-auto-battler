@@ -695,12 +695,12 @@ const ETEMON_STAGES: MissionStage[] = [
     units: [
       boss(ETEMON, 3),
       unit(KOKATORI),
-      unit(GUMYMON),
-      unit(GUMYMON),
       unit(TOKOMON),
-      unit(GUMYMON),
       unit(TOKOMON),
-      unit(GUMYMON),
+      unit(TOKOMON),
+      unit(TOKOMON),
+      unit(TOKOMON),
+      unit(TOKOMON),
     ],
   },
 ];
