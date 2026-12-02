@@ -9,12 +9,10 @@
 2. **Process** — `/triage` — classify stable ideas into vision / principles / backlog.
 3. **Groom** — `/shape <backlog item>` — turn a decided item into a small spec (stops at the readiness gate).
 4. **Prompt** — `/draft-prompt <SPEC>` — turn a `ready` spec into an implementation prompt.
-5. **Implement** — `/build <prompt>` — build it, add tests, flip the spec `in_progress` → `implemented`.
-6. **Review** — `/verify` — read the diff against the spec; APPROVE or REJECT with evidence.
-7. **Check** — `/drift-check` — audit the docs for drift. The docs check also runs in the gates.
-
-Between **Prompt** and **Implement**, stress-test the prompt with `/probe` —
-the last cheap checkpoint before code exists.
+5. **Probe** *(optional)* — `/probe <prompt>` — stress-test the prompt until every open branch of the plan is resolved; the last cheap checkpoint before code exists.
+6. **Implement** — `/build <prompt>` — build it, add tests, flip the spec `in_progress` → `implemented`.
+7. **Review** — `/verify` — read the diff against the spec; APPROVE or REJECT with evidence.
+8. **Check** — `/drift-check` — audit the docs for drift. The docs check also runs in the gates.
 
 ## If it goes wrong
 

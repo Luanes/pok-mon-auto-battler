@@ -14,7 +14,9 @@ full license text is in [LICENSE](LICENSE) and must stay with these files.
 - `python-luminary` and `rust-luminary` were left out (this repo is TypeScript).
 - Upstream's own test files (`*.test.mjs`) and its eval corpus were not copied;
   they test the skill catalog, not this project.
-- The workflow structure (the loop, spec statuses, docs tree, gates) is unchanged.
+- The workflow structure (the loop, spec statuses, docs tree, gates) is unchanged,
+  except that the optional blind-spot check (`/probe`) is listed as numbered
+  step 5 of the loop in `templates/WORKFLOW.md`, instead of a note after the list.
 
 ## Name map
 
